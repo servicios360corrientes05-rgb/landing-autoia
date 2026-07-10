@@ -152,9 +152,9 @@ export default function LandingPage() {
       </nav>
 
       {/* ===== HERO ===== */}
-      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 bg-white overflow-hidden">
+      <section className="pt-24 sm:pt-32 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             {/* Texto */}
             <div>
               <motion.div
@@ -174,7 +174,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight"
+                className="text-[28px] sm:text-5xl lg:text-6xl font-bold text-slate-900 leading-[1.15] sm:leading-tight"
               >
                 La web de tu concesionaria, atendida por{' '}
                 <span className="text-blue-600">Inteligencia Artificial.</span>
@@ -184,7 +184,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
-                className="mt-6 text-lg sm:text-xl text-slate-500 leading-relaxed"
+                className="mt-5 sm:mt-6 text-base sm:text-xl text-slate-500 leading-relaxed"
               >
                 Mostra tu stock, cotiza usados en tiempo real y deja que nuestro Bot de WhatsApp atienda a tus clientes 24/7.
               </motion.p>
@@ -193,17 +193,17 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
-                className="mt-10 flex flex-wrap gap-4"
+                className="mt-8 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4"
               >
                 <button
                   onClick={openModal}
-                  className="px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5 text-center"
+                  className="w-full sm:w-auto px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5 text-center"
                 >
                   Pedir el alta
                 </button>
                 <a
                   href="#demo"
-                  className="px-8 py-4 bg-white text-slate-700 font-semibold rounded-xl border border-slate-200 transition-all duration-300 ease-in-out hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5 text-center"
+                  className="w-full sm:w-auto px-8 py-4 bg-white text-slate-700 font-semibold rounded-xl border border-slate-200 transition-all duration-300 ease-in-out hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5 text-center"
                 >
                   Probar Panel Demo
                 </a>
@@ -213,7 +213,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.6, delay: 0.5 }}
-                className="mt-10 flex flex-wrap gap-6 text-sm text-slate-400"
+                className="mt-8 sm:mt-10 flex flex-col sm:flex-row flex-wrap gap-4 sm:gap-6 text-sm text-slate-400"
               >
                 <div className="flex items-center gap-2">
                   <svg className="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
@@ -286,21 +286,21 @@ export default function LandingPage() {
       </section>
 
       {/* ===== COMO FUNCIONA ===== */}
-      <section id="como-funciona" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+      <section id="como-funciona" className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
         <div className="max-w-7xl mx-auto">
           <FadeIn>
-            <div className="text-center mb-16">
+            <div className="text-center mb-10 sm:mb-16">
               <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Como Funciona</p>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+              <h2 className="mt-2 text-2xl sm:text-4xl font-bold text-slate-900">
                 De la consulta a la venta en 4 pasos
               </h2>
-              <p className="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
+              <p className="mt-4 text-base sm:text-lg text-slate-500 max-w-2xl mx-auto">
                 Nuestro sistema se encarga de todo: tu web, la cotizacion, el perfilado del cliente y la handoff a tu equipo.
               </p>
             </div>
           </FadeIn>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {/* Paso 1 */}
             <FadeIn delay={0}>
               <div className="bg-white rounded-2xl p-8 border border-slate-100 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl relative h-full">
@@ -564,18 +564,18 @@ export default function LandingPage() {
       </section>
 
       {/* ===== CALCULADORA ROI ===== */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
+          <div className="text-center mb-10 sm:mb-12">
             <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Calculadora de Ahorro</p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+            <h2 className="mt-2 text-2xl sm:text-4xl font-bold text-slate-900">
               Calcula cuanto tiempo y dinero ahorras
             </h2>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
             {/* Slider */}
-            <div className="mb-10">
+            <div className="mb-8 sm:mb-10">
               <div className="flex justify-between items-end mb-3">
                 <label className="text-sm font-semibold text-slate-700">
                   Cuantas consultas recibes por mes?
@@ -598,15 +598,15 @@ export default function LandingPage() {
             </div>
 
             {/* Resultados */}
-            <div className="grid sm:grid-cols-2 gap-6">
-              <div className="bg-blue-50 rounded-xl p-6 text-center transition-all duration-300">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div className="bg-blue-50 rounded-xl p-5 sm:p-6 text-center transition-all duration-300">
                 <p className="text-sm text-blue-600 font-medium mb-1">Horas ahorradas al mes</p>
-                <p className="text-5xl font-bold text-blue-600 transition-all duration-300">{horasAhorradas}</p>
+                <p className="text-4xl sm:text-5xl font-bold text-blue-600 transition-all duration-300">{horasAhorradas}</p>
                 <p className="text-xs text-slate-400 mt-2">basado en 15 min por consulta</p>
               </div>
-              <div className="bg-emerald-50 rounded-xl p-6 text-center transition-all duration-300">
+              <div className="bg-emerald-50 rounded-xl p-5 sm:p-6 text-center transition-all duration-300">
                 <p className="text-sm text-emerald-600 font-medium mb-1">Dolares ahorrados al mes</p>
-                <p className="text-5xl font-bold text-emerald-600 transition-all duration-300">${dolaresAhorrados}</p>
+                <p className="text-4xl sm:text-5xl font-bold text-emerald-600 transition-all duration-300">${dolaresAhorrados}</p>
                 <p className="text-xs text-slate-400 mt-2">equivalente en sueldo de atencion</p>
               </div>
             </div>
@@ -931,10 +931,10 @@ export default function LandingPage() {
             </FadeIn>
           )}
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
             {/* Plan Basica */}
             <FadeIn delay={0}>
-              <div className="bg-white rounded-2xl p-8 border border-slate-200 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl h-full">
+              <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl h-full">
               <div className="mb-6">
                 <h3 className="text-xl font-bold text-slate-900">Basica</h3>
                 <p className="text-slate-500 text-sm mt-1">Panel de control y gestion de stock</p>
@@ -1212,17 +1212,17 @@ export default function LandingPage() {
 
       {/* ===== CTA FINAL ===== */}
       <FadeIn>
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-blue-600">
+        <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-blue-600">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
+            <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
               Tu competencia ya esta cotizando con Inteligencia Artificial.
               <br />
               <span className="text-blue-100">Que esperas?</span>
             </h2>
-            <div className="mt-10">
+            <div className="mt-8 sm:mt-10">
               <button
                 onClick={openModal}
-                className="inline-block px-10 py-4 bg-white text-blue-600 font-bold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-50 hover:shadow-xl hover:-translate-y-0.5"
+                className="w-full sm:w-auto inline-block px-10 py-4 bg-white text-blue-600 font-bold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-50 hover:shadow-xl hover:-translate-y-0.5"
               >
                 Comenzar Prueba Gratis
               </button>
@@ -1233,19 +1233,19 @@ export default function LandingPage() {
 
       {/* ===== RECURSOS / BLOG ===== */}
       <FadeIn>
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
           <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-12">
+            <div className="text-center mb-10 sm:mb-12">
               <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Recursos</p>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+              <h2 className="mt-2 text-2xl sm:text-4xl font-bold text-slate-900">
                 Recursos para Concesionarias
               </h2>
-              <p className="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
+              <p className="mt-4 text-base sm:text-lg text-slate-500 max-w-2xl mx-auto">
                 Articulos y guias para que tu concesionaria venda mas y mejor.
               </p>
             </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {/* Artículo 1 - WhatsApp */}
             <a href="/blog/ventas-whatsapp-30" className="group block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
               <div className="relative h-52 bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-400 overflow-hidden">
@@ -1400,9 +1400,9 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {/* Testimonio 1 */}
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
@@ -1414,7 +1414,7 @@ export default function LandingPage() {
                 &quot;Desde que implementamos AutoIA, cerramos un 35% mas de ventas. El cotizador conectado a MercadoLibre nos dio mucha credibilidad con los clientes.&quot;
               </p>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="text-blue-600 font-bold text-xs">ML</span>
                 </div>
                 <div>
@@ -1425,7 +1425,7 @@ export default function LandingPage() {
             </div>
 
             {/* Testimonio 2 */}
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
@@ -1437,7 +1437,7 @@ export default function LandingPage() {
                 &quot;El bot de WhatsApp nos cambio la vida. Atiende los fines de semana y feriados, y nos deja leads calificados. Es como tener un vendedor extra sin sueldo.&quot;
               </p>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="text-green-600 font-bold text-xs">GR</span>
                 </div>
                 <div>
@@ -1448,7 +1448,7 @@ export default function LandingPage() {
             </div>
 
             {/* Testimonio 3 */}
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
@@ -1460,7 +1460,7 @@ export default function LandingPage() {
                 &quot;Lo que mas nos gusta es la personalizacion. Nuestra web parece hecha a medida, pero fue todo automatico. Los clientes piensan que gastamos fortuna.&quot;
               </p>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="text-purple-600 font-bold text-xs">CF</span>
                 </div>
                 <div>
@@ -1544,9 +1544,9 @@ export default function LandingPage() {
 
       {/* ===== FOOTER ===== */}
       <footer className="border-t border-slate-200 bg-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div className="md:col-span-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="col-span-2 md:col-span-2">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-sm">A</span>
