@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply antialiased;
+  }
+}
+
+/* Blog prose premium styles */
+.prose-blog h2 {
+  @apply text-2xl font-bold text-slate-900 mt-12 mb-4 pb-3 border-b border-slate-100;
+}
+.prose-blog h3 {
+  @apply text-xl font-bold text-slate-800 mt-8 mb-3;
+}
+.prose-blog p {
+  @apply text-slate-600 leading-[1.8] text-[15px] mb-5;
+}
+.prose-blog strong {
+  @apply text-slate-900 font-semibold;
+}
+.prose-blog ul {
+  @apply space-y-2 my-5 pl-0;
+}
+.prose-blog li {
+  @apply text-slate-600 text-[15px] leading-relaxed flex items-start gap-3;
+}
+.prose-blog li::before {
+  content: '';
+  @apply w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0;
+}
+.prose-blog ol {
+  @apply space-y-3 my-5 pl-0 list-none;
+  counter-reset: item;
+}
+.prose-blog ol li {
+  @apply text-slate-600 text-[15px] leading-relaxed flex items-start gap-4 pl-0;
+}
+.prose-blog ol li::before {
+  content: counter(item);
+  counter-increment: item;
+  @apply w-7 h-7 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5;
+}
+.prose-blog blockquote {
+  @apply border-l-4 border-blue-500 bg-gradient-to-r from-blue-50 to-transparent rounded-r-2xl py-5 px-6 my-8 text-slate-700 italic;
+}
+.prose-blog blockquote p {
+  @apply text-slate-700 text-[15px] italic mb-0;
+}
+.prose-blog a {
+  @apply text-blue-600 font-semibold underline decoration-2 decoration-blue-200 hover:decoration-blue-600 transition-colors;
+}
+.prose-blog code {
+  @apply bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-sm font-mono;
+}
+.prose-blog hr {
+  @apply my-10 border-slate-200;
+}

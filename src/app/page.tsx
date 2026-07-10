@@ -1,0 +1,1792 @@
+'use client'
+
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import FadeIn from '@/components/FadeIn'
+
+const vehiculos = [
+  { nombre: 'Toyota Hilux', precio: '$28.500.000', anio: '2023', km: '45.000 km' },
+  { nombre: 'Fiat Cronos', precio: '$14.200.000', anio: '2024', km: '12.000 km' },
+  { nombre: 'Volkswagen Amarok', precio: '$32.800.000', anio: '2022', km: '68.000 km' },
+  { nombre: 'Chevrolet Onix', precio: '$16.900.000', anio: '2024', km: '8.000 km' },
+]
+
+export default function LandingPage() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [autoSeleccionado, setAutoSeleccionado] = useState<number | null>(null)
+  const [mostrarAlerta, setMostrarAlerta] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [leadEnviado, setLeadEnviado] = useState(false)
+  const [leadForm, setLeadForm] = useState({
+    concesionaria: '',
+    nombre: '',
+    email: '',
+    autos: '',
+  })
+  const [consultas, setConsultas] = useState(200)
+  const [moneda, setMoneda] = useState<'ARS' | 'USD'>('ARS')
+  const [anual, setAnual] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [chatInput, setChatInput] = useState('')
+  const [chatMessages, setChatMessages] = useState<{ role: string; text: string }[]>([
+    { role: 'bot', text: 'Hola! Soy la IA de Mimo Auto. Asi es como atendere a tus clientes. Escribeme que auto estas buscando.' },
+  ])
+
+  const handleCotizar = (index: number) => {
+    setAutoSeleccionado(index)
+    setMostrarAlerta(true)
+    setTimeout(() => setMostrarAlerta(false), 3500)
+  }
+
+  const handleSubmitLead = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLeadEnviado(true)
+    try {
+      await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'lead', ...leadForm }),
+      })
+    } catch {
+      // El formulario ya muestra exito al usuario
+    }
+    setTimeout(() => {
+      setModalOpen(false)
+      setLeadEnviado(false)
+      setLeadForm({ concesionaria: '', nombre: '', email: '', autos: '' })
+    }, 4000)
+  }
+
+  const openModal = () => setModalOpen(true)
+  const closeModal = () => {
+    setModalOpen(false)
+    setLeadEnviado(false)
+  }
+
+  const horasAhorradas = Math.round((consultas * 15) / 60)
+  const dolaresAhorrados = Math.round(horasAhorradas * 8)
+
+  const respuestasBot: Record<string, string> = {
+    default: 'Tenemos stock disponible! Te paso las opciones que tenemos. Tambien puedo cotizar tu auto usado en tiempo real.',
+    auto: 'Excelente eleccion! La Toyota Hilux esta disponible desde $28.500.000. Queres que te agende una visita para verla?',
+    precio: 'Los precios se actualizan en tiempo real conectados a MercadoLibre. Puedo cotizar cualquier modelo que te interese.',
+    cita: 'Perfecto! Para agendar una visita, necesito tu nombre y telefono. Tambien podes llamar al 0800-AUTOIA.',
+  }
+
+  const handleChatSend = async () => {
+    if (!chatInput.trim()) return
+    const userMsg = chatInput.trim()
+    setChatMessages((prev) => [...prev, { role: 'user', text: userMsg }])
+    setChatInput('')
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [...chatMessages, { role: 'user', text: userMsg }] }),
+      })
+      const data = await res.json()
+      setChatMessages((prev) => [...prev, { role: 'bot', text: data.respuesta }])
+    } catch {
+      setChatMessages((prev) => [...prev, { role: 'bot', text: 'Disculpa, hubo un error. Intenta de nuevo o escribinos a hola@autoia.com.ar' }])
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      {/* ===== NAVBAR ===== */}
+      <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-slate-100 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-sm">A</span>
+              </div>
+              <span className="text-xl font-bold text-slate-900">AutoIA</span>
+            </div>
+
+            <div className="hidden md:flex items-center gap-8">
+              <a href="#como-funciona" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Como Funciona</a>
+              <a href="#pricing" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Precios</a>
+              <a href="/blog" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Blog</a>
+              <a href="#demo" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Demo</a>
+              <button
+                onClick={openModal}
+                className="px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5"
+              >
+                Pedir el alta
+              </button>
+            </div>
+
+            <button
+              className="md:hidden p-2 text-slate-600"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? (
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-slate-100 bg-white">
+            <div className="px-4 py-4 space-y-3">
+              <a href="#como-funciona" className="block text-sm text-slate-600 hover:text-slate-900">Como Funciona</a>
+              <a href="#demo" className="block text-sm text-slate-600 hover:text-slate-900">Demo</a>
+              <a href="#pricing" className="block text-sm text-slate-600 hover:text-slate-900">Precios</a>
+              <button
+                onClick={() => { setMobileMenuOpen(false); openModal() }}
+                className="block w-full text-center px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg transition-all duration-300 ease-in-out hover:bg-blue-700"
+              >
+                Pedir el alta
+              </button>
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* ===== HERO ===== */}
+      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 bg-white overflow-hidden">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            {/* Texto */}
+            <div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+              >
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 text-blue-600 text-sm font-medium rounded-full mb-6">
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                  Potenciado por Inteligencia Artificial
+                </div>
+              </motion.div>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight"
+              >
+                La web de tu concesionaria, atendida por{' '}
+                <span className="text-blue-600">Inteligencia Artificial.</span>
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                className="mt-6 text-lg sm:text-xl text-slate-500 leading-relaxed"
+              >
+                Mostra tu stock, cotiza usados en tiempo real y deja que nuestro Bot de WhatsApp atienda a tus clientes 24/7.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+                className="mt-10 flex flex-wrap gap-4"
+              >
+                <button
+                  onClick={openModal}
+                  className="px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5 text-center"
+                >
+                  Pedir el alta
+                </button>
+                <a
+                  href="#demo"
+                  className="px-8 py-4 bg-white text-slate-700 font-semibold rounded-xl border border-slate-200 transition-all duration-300 ease-in-out hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5 text-center"
+                >
+                  Probar Panel Demo
+                </a>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.5 }}
+                className="mt-10 flex flex-wrap gap-6 text-sm text-slate-400"
+              >
+                <div className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="endl" />
+                  </svg>
+                  Sin tarjeta de credito
+                </div>
+                <div className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="endl" />
+                  </svg>
+                  Soporte en espanol
+                </div>
+                <div className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="endl" />
+                  </svg>
+                  Configuracion en 5 minutos
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Video Placeholder */}
+            <motion.div
+              initial={{ opacity: 0, x: 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="relative bg-slate-100 rounded-2xl overflow-hidden shadow-2xl shadow-slate-200/50 border border-slate-200">
+                <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                  {/* Simulacion de interfaz */}
+                  <div className="absolute inset-4 bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="h-6 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5 px-3">
+                      <div className="w-2 h-2 rounded-full bg-red-400"></div>
+                      <div className="w-2 h-2 rounded-full bg-yellow-400"></div>
+                      <div className="w-2 h-2 rounded-full bg-green-400"></div>
+                      <span className="ml-3 text-[10px] text-slate-400 font-medium">autoia.com.ar</span>
+                    </div>
+                    <div className="p-3 space-y-2">
+                      <div className="h-2 bg-slate-100 rounded w-3/4"></div>
+                      <div className="h-2 bg-slate-100 rounded w-1/2"></div>
+                      <div className="grid grid-cols-3 gap-2 mt-3">
+                        <div className="h-12 bg-blue-50 rounded"></div>
+                        <div className="h-12 bg-green-50 rounded"></div>
+                        <div className="h-12 bg-purple-50 rounded"></div>
+                      </div>
+                      <div className="h-2 bg-slate-100 rounded w-2/3 mt-2"></div>
+                      <div className="h-2 bg-slate-100 rounded w-1/3"></div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Boton Play flotante */}
+                <button className="absolute inset-0 flex items-center justify-center group">
+                  <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center shadow-xl shadow-blue-600/40 transition-all duration-300 group-hover:scale-110 group-hover:shadow-blue-600/60">
+                    <svg className="w-7 h-7 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </div>
+                </button>
+
+                {/* Badge */}
+                <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-sm">
+                  <span className="text-xs font-semibold text-slate-700">Ver demo de 30 segundos</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== COMO FUNCIONA ===== */}
+      <section id="como-funciona" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <div className="max-w-7xl mx-auto">
+          <FadeIn>
+            <div className="text-center mb-16">
+              <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Como Funciona</p>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+                De la consulta a la venta en 4 pasos
+              </h2>
+              <p className="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
+                Nuestro sistema se encarga de todo: tu web, la cotizacion, el perfilado del cliente y la handoff a tu equipo.
+              </p>
+            </div>
+          </FadeIn>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {/* Paso 1 */}
+            <FadeIn delay={0}>
+              <div className="bg-white rounded-2xl p-8 border border-slate-100 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl relative h-full">
+                <div className="absolute -top-3 -left-3 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">1</span>
+                </div>
+                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                  <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">Tu agencia tiene web propia</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">
+                  Recibis una pagina web profesional con tu stock publicado y branding de tu concesionaria.
+                </p>
+              </div>
+            </FadeIn>
+
+            {/* Paso 2 */}
+            <FadeIn delay={0.1}>
+              <div className="bg-white rounded-2xl p-8 border border-slate-100 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl relative h-full">
+                <div className="absolute -top-3 -left-3 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">2</span>
+                </div>
+                <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-6">
+                  <svg className="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">Cotizacion con precios ML en tiempo real</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">
+                  El tasador se conecta a MercadoLibre y calcula el precio justo de cada vehiculo automaticamente.
+                </p>
+              </div>
+            </FadeIn>
+
+            {/* Paso 3 */}
+            <FadeIn delay={0.2}>
+              <div className="bg-white rounded-2xl p-8 border border-slate-100 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl relative h-full">
+                <div className="absolute -top-3 -left-3 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">3</span>
+                </div>
+                <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mb-6">
+                  <svg className="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">El Bot perfila al cliente y guarda datos</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">
+                  El bot de WhatsApp pregunta, califica y guarda toda la info del lead en tu panel de ventas.
+                </p>
+              </div>
+            </FadeIn>
+
+            {/* Paso 4 */}
+            <FadeIn delay={0.3}>
+              <div className="bg-white rounded-2xl p-8 border border-slate-100 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl relative h-full">
+                <div className="absolute -top-3 -left-3 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">4</span>
+                </div>
+                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-6">
+                  <svg className="w-6 h-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">Tu equipo cierra la venta servida</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">
+                  Tu vendedor recibe el lead con nombre, presupuesto, auto de interes y联系方式. Solo queda cerrar.
+                </p>
+              </div>
+            </FadeIn>
+          </div>
+
+          {/* Linea conectora entre pasos (solo desktop) */}
+          <div className="hidden lg:block relative -mt-172 pointer-events-none">
+            <svg className="w-full h-4 text-blue-200" viewBox="0 0 1000 20" preserveAspectRatio="none">
+              <line x1="140" y1="10" x2="860" y2="10" stroke="currentColor" strokeWidth="2" strokeDasharray="8 4" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== PRUEBA SOCIAL ===== */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Prueba Social</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+              Concesionarias de todo el pais ya confian en nosotros.
+            </h2>
+          </div>
+
+          {/* Logos */}
+          <div className="flex flex-wrap justify-center items-center gap-8 sm:gap-12 mb-16">
+            {['Autoland', 'MotorPlus', 'SurAuto', 'VentaDirecta', 'AutoSur'].map((marca) => (
+              <div key={marca} className="flex items-center gap-2 grayscale opacity-50 hover:opacity-70 hover:grayscale-0 transition-all duration-300">
+                <div className="w-8 h-8 bg-slate-300 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-xs">{marca[0]}</span>
+                </div>
+                <span className="text-lg font-bold text-slate-400">{marca}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Testimonios */}
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="bg-white rounded-2xl p-8 border border-slate-100 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-600 leading-relaxed text-sm mb-6">
+                &quot;Desde que usamos la IA para cotizar, cerramos un 30% mas rapido. Los clientes confian mas en los precios automaticos.&quot;
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center">
+                  <span className="text-blue-600 font-bold text-xs">ML</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900 text-sm">Martin Lopez</p>
+                  <p className="text-slate-400 text-xs">Concesionaria Lopez, Cordoba</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-8 border border-slate-100 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-600 leading-relaxed text-sm mb-6">
+                &quot;El bot de WhatsApp nos atiende los fines de semana y feriados. No perdemos ni un lead. Es como tener un vendedor extra sin sueldo.&quot;
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 bg-green-100 rounded-full flex items-center justify-center">
+                  <span className="text-green-600 font-bold text-xs">GR</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900 text-sm">Garcia & Rodriguez</p>
+                  <p className="text-slate-400 text-xs">Automotora del Sur, Buenos Aires</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-8 border border-slate-100 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-600 leading-relaxed text-sm mb-6">
+                &quot;Lo que mas nos gusta es la personalizacion. Nuestra web parece hecha a medida, pero fue todo automatico. Los clientes piensan que gastamos fortuna.&quot;
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 bg-purple-100 rounded-full flex items-center justify-center">
+                  <span className="text-purple-600 font-bold text-xs">CF</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900 text-sm">Carlos Fernandez</p>
+                  <p className="text-slate-400 text-xs">AutoCenter, Rosario</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== DEMO INTERACTIVA ===== */}
+      <section id="demo" className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Demo en Vivo</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+              Cotiza un vehiculo en un clic
+            </h2>
+            <p className="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
+              Seleciona un auto y mira como el sistema genera la cotizacion instantaneamente conectado a MercadoLibre.
+            </p>
+          </div>
+
+          <div className="max-w-md mx-auto">
+            {/* Simulador de telefono */}
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-xl">
+              {/* Barra superior simulada */}
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-red-400"></div>
+                  <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
+                  <div className="w-3 h-3 rounded-full bg-green-400"></div>
+                </div>
+                <span className="text-xs text-slate-400 font-medium">AutoIA Cotizador</span>
+              </div>
+
+              {/* Header del cotizador */}
+              <div className="bg-white rounded-xl p-4 mb-4 border border-slate-100">
+                <h3 className="font-bold text-slate-900 text-sm">Cotizacion Instantanea</h3>
+                <p className="text-xs text-slate-400 mt-1">Precios conectados a MercadoLibre en tiempo real</p>
+              </div>
+
+              {/* Botones de autos */}
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                {vehiculos.map((auto, i) => (
+                  <button
+                    key={i}
+                    onClick={() => handleCotizar(i)}
+                    className={`p-3 rounded-xl border text-left transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:shadow-md ${
+                      autoSeleccionado === i
+                        ? 'border-blue-600 bg-blue-50 shadow-md'
+                        : 'border-slate-200 bg-white hover:border-blue-300'
+                    }`}
+                  >
+                    <span className="text-xs font-bold text-slate-900 block">{auto.nombre}</span>
+                    <span className="text-[10px] text-slate-400">{auto.anio} - {auto.km}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Resultado de cotizacion */}
+              {autoSeleccionado !== null && (
+                <div className="bg-white rounded-xl p-4 border border-slate-100 transition-all duration-300">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Precio estimado</span>
+                    <span className="text-[10px] text-green-600 bg-green-50 px-2 py-0.5 rounded-full font-medium">En tiempo real</span>
+                  </div>
+                  <p className="text-2xl font-bold text-slate-900">{vehiculos[autoSeleccionado].precio}</p>
+                  <p className="text-xs text-slate-400 mt-1">{vehiculos[autoSeleccionado].nombre} - {vehiculos[autoSeleccionado].anio}</p>
+                </div>
+              )}
+
+              {/* Alerta de exito */}
+              {mostrarAlerta && (
+                <div className="mt-4 bg-green-50 border border-green-200 rounded-xl p-4 flex items-center gap-3 transition-all duration-300 animate-pulse">
+                  <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-green-800">Cotizacion generada.</p>
+                    <p className="text-xs text-green-600">Lead enviado al panel de ventas.</p>
+                  </div>
+                </div>
+              )}
+
+              {!mostrarAlerta && autoSeleccionado === null && (
+                <div className="mt-4 bg-slate-100 rounded-xl p-4 text-center">
+                  <p className="text-xs text-slate-400">Selecciona un vehiculo para cotizar</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== CALCULADORA ROI ===== */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Calculadora de Ahorro</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+              Calcula cuanto tiempo y dinero ahorras
+            </h2>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10">
+            {/* Slider */}
+            <div className="mb-10">
+              <div className="flex justify-between items-end mb-3">
+                <label className="text-sm font-semibold text-slate-700">
+                  Cuantas consultas recibes por mes?
+                </label>
+                <span className="text-2xl font-bold text-blue-600">{consultas}</span>
+              </div>
+              <input
+                type="range"
+                min="50"
+                max="1000"
+                step="10"
+                value={consultas}
+                onChange={(e) => setConsultas(Number(e.target.value))}
+                className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              />
+              <div className="flex justify-between mt-2">
+                <span className="text-xs text-slate-400">50</span>
+                <span className="text-xs text-slate-400">1000</span>
+              </div>
+            </div>
+
+            {/* Resultados */}
+            <div className="grid sm:grid-cols-2 gap-6">
+              <div className="bg-blue-50 rounded-xl p-6 text-center transition-all duration-300">
+                <p className="text-sm text-blue-600 font-medium mb-1">Horas ahorradas al mes</p>
+                <p className="text-5xl font-bold text-blue-600 transition-all duration-300">{horasAhorradas}</p>
+                <p className="text-xs text-slate-400 mt-2">basado en 15 min por consulta</p>
+              </div>
+              <div className="bg-emerald-50 rounded-xl p-6 text-center transition-all duration-300">
+                <p className="text-sm text-emerald-600 font-medium mb-1">Dolares ahorrados al mes</p>
+                <p className="text-5xl font-bold text-emerald-600 transition-all duration-300">${dolaresAhorrados}</p>
+                <p className="text-xs text-slate-400 mt-2">equivalente en sueldo de atencion</p>
+              </div>
+            </div>
+
+            <p className="mt-6 text-center text-sm text-slate-400">
+              Nuestro Bot de IA te ahorrara aproximadamente{' '}
+              <span className="font-bold text-slate-700">{horasAhorradas} horas</span> de trabajo al mes, que equivalen a{' '}
+              <span className="font-bold text-slate-700">${dolaresAhorrados} USD</span> en sueldo de atencion administrativa.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== TU CONCESIONARIA, TU ESTILO ===== */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Personalizacion</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+              Tu Concesionaria, Tu Estilo
+            </h2>
+            <p className="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
+              Elegis diseno, colores, logo y reglas comerciales. La pagina y el cotizador se adaptan a la identidad de tu agencia con un solo clic, sin tocar codigo.
+            </p>
+          </div>
+
+          {/* Estilos de Pagina */}
+          <div className="mb-12">
+            <h3 className="text-lg font-bold text-slate-900 mb-6 text-center">Estilos de Pagina</h3>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+              {/* Avenida */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer group">
+                <div className="h-36 bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center relative">
+                  <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                  <div className="absolute bottom-2 right-2 bg-white text-cyan-700 text-[10px] font-bold px-2 py-0.5 rounded-full">AVENIDA</div>
+                </div>
+                <div className="p-4">
+                  <h4 className="font-bold text-slate-900 text-sm">Estilo Avenida</h4>
+                  <p className="text-xs text-slate-400 mt-1">Moderno, limpio, ideal para concesionarias urbanas.</p>
+                </div>
+              </div>
+
+              {/* Certificada */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer group">
+                <div className="h-36 bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center relative">
+                  <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                  <div className="absolute bottom-2 right-2 bg-white text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">CERTIFICADA</div>
+                </div>
+                <div className="p-4">
+                  <h4 className="font-bold text-slate-900 text-sm">Estilo Certificada</h4>
+                  <p className="text-xs text-slate-400 mt-1">Confianza y garantia, para vehiculos certificados.</p>
+                </div>
+              </div>
+
+              {/* Feria */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer group">
+                <div className="h-36 bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center relative">
+                  <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <div className="absolute bottom-2 right-2 bg-white text-orange-700 text-[10px] font-bold px-2 py-0.5 rounded-full">FERIA</div>
+                </div>
+                <div className="p-4">
+                  <h4 className="font-bold text-slate-900 text-sm">Estilo Feria</h4>
+                  <p className="text-xs text-slate-400 mt-1">Promociones, descuentos, para eventos yOfWeek.</p>
+                </div>
+              </div>
+
+              {/* Vidriera */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer group">
+                <div className="h-36 bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center relative">
+                  <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <div className="absolute bottom-2 right-2 bg-white text-violet-700 text-[10px] font-bold px-2 py-0.5 rounded-full">VIDRIERA</div>
+                </div>
+                <div className="p-4">
+                  <h4 className="font-bold text-slate-900 text-sm">Estilo Vidriera</h4>
+                  <p className="text-xs text-slate-400 mt-1">Exhibicion visual, galeria de fotos protagonista.</p>
+                </div>
+              </div>
+
+              {/* Patio */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer group">
+                <div className="h-36 bg-gradient-to-br from-amber-500 to-yellow-500 flex items-center justify-center relative">
+                  <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                  </svg>
+                  <div className="absolute bottom-2 right-2 bg-white text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full">PATIO</div>
+                </div>
+                <div className="p-4">
+                  <h4 className="font-bold text-slate-900 text-sm">Estilo Patio</h4>
+                  <p className="text-xs text-slate-400 mt-1">Calido, cercano, para concesionarias de barrio.</p>
+                </div>
+              </div>
+
+              {/* Nocturna */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer group">
+                <div className="h-36 bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center relative">
+                  <svg className="w-10 h-10 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                  </svg>
+                  <div className="absolute bottom-2 right-2 bg-blue-400 text-slate-900 text-[10px] font-bold px-2 py-0.5 rounded-full">NOCTURNA</div>
+                </div>
+                <div className="p-4">
+                  <h4 className="font-bold text-slate-900 text-sm">Estilo Nocturna</h4>
+                  <p className="text-xs text-slate-400 mt-1">Oscuro elegante, ideal para autos premium.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Estilos de Cotizador */}
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 mb-6 text-center">Estilos de Cotizador</h3>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+              {/* Integrado */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer">
+                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                  <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                  </svg>
+                </div>
+                <h4 className="font-bold text-slate-900 text-sm mb-1">Cotizador Integrado</h4>
+                <p className="text-xs text-slate-400">Se muestra completo dentro de la pagina, como una seccion mas del sitio.</p>
+              </div>
+
+              {/* Flotante */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer">
+                <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mb-4">
+                  <svg className="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                </div>
+                <h4 className="font-bold text-slate-900 text-sm mb-1">Cotizador Flotante</h4>
+                <p className="text-xs text-slate-400">Aparece como burbuja animada en la esquina, siempre accesible.</p>
+              </div>
+
+              {/* Tablero */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer">
+                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+                  <svg className="w-6 h-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                </div>
+                <h4 className="font-bold text-slate-900 text-sm mb-1">Cotizador Tablero</h4>
+                <p className="text-xs text-slate-400">Vista tipo dashboard con graficos y metricas de cotizacion.</p>
+              </div>
+
+              {/* Ruta */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer">
+                <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center mb-4">
+                  <svg className="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                  </svg>
+                </div>
+                <h4 className="font-bold text-slate-900 text-sm mb-1">Cotizador Ruta</h4>
+                <p className="text-xs text-slate-400">Paso a paso guiado, ideal para clientes que cotizan por primera vez.</p>
+              </div>
+
+              {/* Ficha */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer">
+                <div className="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center mb-4">
+                  <svg className="w-6 h-6 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <h4 className="font-bold text-slate-900 text-sm mb-1">Cotizador Ficha</h4>
+                <p className="text-xs text-slate-400">Formato tipo ficha tecnica con todos los detalles del vehiculo.</p>
+              </div>
+
+              {/* Salon */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-pointer">
+                <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center mb-4">
+                  <svg className="w-6 h-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <h4 className="font-bold text-slate-900 text-sm mb-1">Cotizador Salon</h4>
+                <p className="text-xs text-slate-400">Galeria interactiva tipo showroom, para mostrar el vehiculo en detail.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== INTEGRACIONES ===== */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white border-y border-slate-100">
+        <div className="max-w-5xl mx-auto text-center">
+          <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-8">
+            Integrado con las herramientas que ya usas
+          </p>
+          <div className="flex flex-wrap justify-center items-center gap-10 sm:gap-16">
+            {/* MercadoLibre */}
+            <div className="flex items-center gap-3 group">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg bg-white p-1">
+                <img src="/logos/mercadolibre.svg" alt="MercadoLibre" className="w-10 h-10 object-contain" />
+              </div>
+              <span className="text-lg font-bold text-slate-400 group-hover:text-slate-600 transition-colors duration-200">MercadoLibre</span>
+            </div>
+
+            {/* WhatsApp */}
+            <div className="flex items-center gap-3 group">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg bg-white p-1">
+                <img src="/logos/whatsapp.svg" alt="WhatsApp" className="w-10 h-10 object-contain" />
+              </div>
+              <span className="text-lg font-bold text-slate-400 group-hover:text-slate-600 transition-colors duration-200">WhatsApp</span>
+            </div>
+
+            {/* OpenAI */}
+            <div className="flex items-center gap-3 group">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg bg-white p-1">
+                <img src="/logos/openai.svg" alt="OpenAI" className="w-10 h-10 object-contain" />
+              </div>
+              <span className="text-lg font-bold text-slate-400 group-hover:text-slate-600 transition-colors duration-200">OpenAI</span>
+            </div>
+
+            {/* Supabase */}
+            <div className="flex items-center gap-3 group">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg bg-white p-1">
+                <img src="/logos/supabase.svg" alt="Supabase" className="w-10 h-10 object-contain" />
+              </div>
+              <span className="text-lg font-bold text-slate-400 group-hover:text-slate-600 transition-colors duration-200">Supabase</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== PRECIOS ===== */}
+      <section id="pricing" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <div className="max-w-7xl mx-auto">
+          <FadeIn>
+            <div className="text-center mb-8">
+              <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Precios</p>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+                Elige el plan para tu concesionaria
+              </h2>
+              <p className="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
+                Todos los planes incluyen 7 dias de prueba gratis. Sin tarjeta de credito.
+              </p>
+            </div>
+          </FadeIn>
+
+          {/* Toggle Moneda */}
+          <FadeIn delay={0.1}>
+            <div className="flex justify-center mb-12">
+              <div className="bg-white rounded-full p-1 border border-slate-200 shadow-sm inline-flex">
+                <button
+                  onClick={() => setMoneda('ARS')}
+                  className={`px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${
+                    moneda === 'ARS'
+                      ? 'bg-blue-600 text-white shadow-md'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  ARS (Pesos)
+                </button>
+                <button
+                  onClick={() => setMoneda('USD')}
+                  className={`px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${
+                    moneda === 'USD'
+                      ? 'bg-blue-600 text-white shadow-md'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  USD (Dolares)
+                </button>
+              </div>
+            </div>
+          </FadeIn>
+
+          {/* Toggle Anual/Mensual */}
+          <FadeIn delay={0.15}>
+            <div className="flex justify-center mb-12">
+              <div className="bg-white rounded-full p-1 border border-slate-200 shadow-sm inline-flex items-center gap-1">
+                <button
+                  onClick={() => setAnual(false)}
+                  className={`px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${
+                    !anual
+                      ? 'bg-slate-900 text-white shadow-md'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  Mensual
+                </button>
+                <button
+                  onClick={() => setAnual(true)}
+                  className={`px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 flex items-center gap-2 ${
+                    anual
+                      ? 'bg-emerald-500 text-white shadow-md'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  Anual
+                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                    anual ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-600'
+                  }`}>
+                    -20%
+                  </span>
+                </button>
+              </div>
+            </div>
+          </FadeIn>
+
+          {anual && (
+            <FadeIn delay={0}>
+              <div className="text-center mb-8">
+                <span className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 text-sm font-semibold rounded-full border border-emerald-200">
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="endl" />
+                  </svg>
+                  {moneda === 'ARS'
+                    ? `Te ahorras $${(29000 * 12 * 0.20).toLocaleString('es-AR')} al año en el plan Básica`
+                    : `Te ahorras $${(29 * 12 * 0.20).toFixed(0)} al año en el plan Básica`}
+                </span>
+              </div>
+            </FadeIn>
+          )}
+
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {/* Plan Basica */}
+            <FadeIn delay={0}>
+              <div className="bg-white rounded-2xl p-8 border border-slate-200 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl h-full">
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-900">Basica</h3>
+                <p className="text-slate-500 text-sm mt-1">Panel de control y gestion de stock</p>
+              </div>
+              <div className="mb-6">
+                {anual ? (
+                  <>
+                    <span className="text-4xl font-bold text-slate-900">
+                      {moneda === 'ARS' ? `$${(29000 * 0.80).toLocaleString('es-AR')}` : `$${(29 * 0.80).toFixed(0)}`}
+                    </span>
+                    <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
+                    <span className="ml-2 text-xs text-slate-400 line-through">
+                      {moneda === 'ARS' ? '$29.000' : '$29'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$29.000' : '$29'}</span>
+                    <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
+                  </>
+                )}
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  Panel de control completo
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  Gestion de stock (hasta 50 autos)
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  Web propia con tu branding
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  Soporte por email
+                </li>
+              </ul>
+              <button className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md">
+                Empezar Gratis
+              </button>
+            </div>
+            </FadeIn>
+
+            {/* Plan Pro - Destacado */}
+            <FadeIn delay={0.1}>
+            <div className="bg-white rounded-2xl p-8 border-2 border-blue-600 shadow-xl shadow-blue-500/10 relative transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-2xl h-full">
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-blue-600 text-white text-xs font-bold rounded-full uppercase tracking-wider">
+                Mas Popular
+              </div>
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-900">Pro</h3>
+                <p className="text-slate-500 text-sm mt-1">Panel + Cotizador MercadoLibre</p>
+              </div>
+              <div className="mb-6">
+                {anual ? (
+                  <>
+                    <span className="text-4xl font-bold text-slate-900">
+                      {moneda === 'ARS' ? `$${(79000 * 0.80).toLocaleString('es-AR')}` : `$${(79 * 0.80).toFixed(0)}`}
+                    </span>
+                    <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
+                    <span className="ml-2 text-xs text-slate-400 line-through">
+                      {moneda === 'ARS' ? '$79.000' : '$79'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$79.000' : '$79'}</span>
+                    <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
+                  </>
+                )}
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  <span className="font-medium text-slate-900">Todo lo del Plan Basica</span>
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  <span className="font-medium text-blue-600">Cotizador MercadoLibre en tiempo real</span>
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  Stock ilimitado
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  CRM avanzado con seguimiento
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  Soporte prioritario
+                </li>
+              </ul>
+              <button className="w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5">
+                Empezar Gratis
+              </button>
+            </div>
+            </FadeIn>
+
+            {/* Plan Premium IA */}
+            <FadeIn delay={0.2}>
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl h-full">
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-900">Premium IA</h3>
+                <p className="text-slate-500 text-sm mt-1">Panel + Cotizador + Bot WhatsApp</p>
+              </div>
+              <div className="mb-6">
+                {anual ? (
+                  <>
+                    <span className="text-4xl font-bold text-slate-900">
+                      {moneda === 'ARS' ? `$${(149000 * 0.80).toLocaleString('es-AR')}` : `$${(149 * 0.80).toFixed(0)}`}
+                    </span>
+                    <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
+                    <span className="ml-2 text-xs text-slate-400 line-through">
+                      {moneda === 'ARS' ? '$149.000' : '$149'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$149.000' : '$149'}</span>
+                    <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
+                  </>
+                )}
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  <span className="font-medium text-slate-900">Todo lo del Plan Pro</span>
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  <span className="font-medium text-emerald-600">Bot WhatsApp 24/7 con IA</span>
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  Perfilado automatico de clientes
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  Agenda automatica de citas
+                </li>
+                <li className="flex items-center gap-3 text-sm text-slate-600">
+                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                  </svg>
+                  Account manager dedicado
+                </li>
+              </ul>
+              <button className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md">
+                Empezar Gratis
+              </button>
+            </div>
+            </FadeIn>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== FAQ ===== */}
+      <section id="faq" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Preguntas Frecuentes</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+              Resolvemos tus dudas
+            </h2>
+          </div>
+
+          <div className="space-y-4">
+            {[
+              {
+                q: 'Necesito saber de programacion?',
+                a: 'Cero. Entregamos todo funcionando, solo cargas tus autos y listo. No necesitas conocimientos tecnicos para usar la plataforma.',
+              },
+              {
+                q: 'Puedo usar mi propio dominio (ej: miauto.com)?',
+                a: 'Si, te ayudamos a vincular tu dominio propio o te prestamos uno nuestro gratis. El proceso toma menos de 24 horas.',
+              },
+              {
+                q: 'De donde salen los precios del cotizador?',
+                a: 'La IA toma de referencia los valores en tiempo real de MercadoLibre, pero vos aplicas tu propio margen. Los precios se actualizan automaticamente cada hora.',
+              },
+              {
+                q: 'Cuanto tiempo tarda la instalacion?',
+                a: 'El setup basico esta listo en 5 minutos. Si queres personalizacion avanzada (dominio propio, branding completo), tardamos entre 24 y 48 horas habiles.',
+              },
+              {
+                q: 'Hay limite de autos en stock?',
+                a: 'El plan Basica permite hasta 50 autos. Los planes Pro y Premium IA tienen stock ilimitado, podes cargar todos los vehiculos que quieras.',
+              },
+              {
+                q: 'Que soporte tecnico ofrecen?',
+                a: 'Todos los planes incluyen soporte por email. El plan Pro tiene soporte prioritario con respuesta en menos de 2 horas. El plan Premium incluye un account manager dedicado.',
+              },
+              {
+                q: 'Cuales son los medios de pago?',
+                a: 'Aceptamos tarjeta de credito, debito, transferencia bancaria y Mercado Pago. Los planes anuales tambien aceptan pago en cuotas sin interes.',
+              },
+              {
+                q: 'Que pasa si cancelo mi suscripcion?',
+                a: 'Podes cancelar en cualquier momento sin penalidades. Tus datos se mantienen durante 30 dias por si queres volver. Despues de ese periodo, se eliminan por completo.',
+              },
+              {
+                q: 'Estan vinculados con AFIP?',
+                a: 'No, somos una plataforma de gestion y marketing. No realizamos facturacion ni declaraciones juradas. Vos seguis facturando con tu contador como siempre.',
+              },
+              {
+                q: 'Mis datos y los de mis clientes estan seguros?',
+                a: 'Si. Usamos encriptacion de extremo a extremo, servidores en Argentina y cumplimos con la Ley de Proteccion de Datos Personales (Ley 25.326). Tus datos nunca se comparten con terceros.',
+              },
+              {
+                q: 'Puedo probar antes de contratar?',
+                a: 'Si! Todos los planes incluyen 14 dias de prueba gratis sin tarjeta de credito. Podes probar todas las funcionalidades antes de decidir.',
+              },
+              {
+                q: 'El Bot de WhatsApp funciona 24/7?',
+                a: 'Si, el Bot atiende automaticamente las 24 horas, los 7 dias de la semana, incluyendo feriados. Nunca perdes un lead por no estar disponible.',
+              },
+              {
+                q: 'Puedo personalizar las respuestas del Bot?',
+                a: 'Totalmente. Podes configurar el tono de voz, las respuestas frecuentes, las reglas de negocio y hasta bloquear preguntas que no quieras que el Bot responda.',
+              },
+              {
+                q: 'Funciona en celulares?',
+                a: 'Si, toda la plataforma esta optimizada para celulares. La web, el cotizador y el panel de administracion funcionan perfecto en cualquier dispositivo.',
+              },
+              {
+                q: 'Puedo conectarme con mi sistema actual?',
+                a: 'Tenemos integraciones con los principales CRM del mercado automotor. Si usas un sistema custom, podemos evaluar una integracion a medida.',
+              },
+            ].map((item, i) => (
+              <details key={i} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden group">
+                <summary className="px-6 py-4 cursor-pointer font-semibold text-slate-900 text-sm flex items-center justify-between hover:text-blue-600 transition-colors duration-200 list-none">
+                  {item.q}
+                  <svg className="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform duration-200 flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </summary>
+                <div className="px-6 pb-4 text-slate-500 text-sm leading-relaxed">
+                  {item.a}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== CTA FINAL ===== */}
+      <FadeIn>
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-blue-600">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
+              Tu competencia ya esta cotizando con Inteligencia Artificial.
+              <br />
+              <span className="text-blue-100">Que esperas?</span>
+            </h2>
+            <div className="mt-10">
+              <button
+                onClick={openModal}
+                className="inline-block px-10 py-4 bg-white text-blue-600 font-bold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-50 hover:shadow-xl hover:-translate-y-0.5"
+              >
+                Comenzar Prueba Gratis
+              </button>
+            </div>
+          </div>
+        </section>
+      </FadeIn>
+
+      {/* ===== RECURSOS / BLOG ===== */}
+      <FadeIn>
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-12">
+              <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Recursos</p>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+                Recursos para Concesionarias
+              </h2>
+              <p className="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
+                Articulos y guias para que tu concesionaria venda mas y mejor.
+              </p>
+            </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* Artículo 1 - WhatsApp */}
+            <a href="/blog/ventas-whatsapp-30" className="group block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
+              <div className="relative h-52 bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-400 overflow-hidden">
+                <div className="absolute inset-0 opacity-20">
+                  <svg className="w-full h-full" viewBox="0 0 400 200" fill="none">
+                    <circle cx="350" cy="50" r="120" fill="white" />
+                    <circle cx="50" cy="180" r="80" fill="white" />
+                  </svg>
+                </div>
+                <div className="absolute top-4 left-4 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                  <span className="text-xs font-bold text-white uppercase tracking-wider">Guia</span>
+                </div>
+                <div className="absolute bottom-4 right-4 w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                  <svg className="w-7 h-7 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                </div>
+              </div>
+              <div className="p-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-md uppercase tracking-wide">WhatsApp</span>
+                  <span className="text-xs text-slate-400">5 min de lectura</span>
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors duration-300 leading-snug">
+                  Como aumentar un 30% tus ventas usando WhatsApp
+                </h3>
+                <p className="mt-3 text-sm text-slate-500 leading-relaxed line-clamp-2">
+                  Descubri como las concesionarias estan usando WhatsApp para cerrar mas ventas automaticamente y sin perder leads.
+                </p>
+                <div className="mt-5 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 bg-emerald-100 rounded-full flex items-center justify-center">
+                      <span className="text-emerald-700 text-[10px] font-bold">D</span>
+                    </div>
+                    <span className="text-xs text-slate-400">Daniel AutoIA</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 group-hover:gap-2 transition-all duration-300">
+                    Leer
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            {/* Artículo 2 - Tasación */}
+            <a href="/blog/guia-tasacion-2026" className="group block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
+              <div className="relative h-52 bg-gradient-to-br from-blue-600 via-blue-500 to-indigo-400 overflow-hidden">
+                <div className="absolute inset-0 opacity-20">
+                  <svg className="w-full h-full" viewBox="0 0 400 200" fill="none">
+                    <rect x="280" y="-20" width="160" height="160" rx="20" fill="white" transform="rotate(15 280 -20)" />
+                    <rect x="-40" y="120" width="100" height="100" rx="10" fill="white" />
+                  </svg>
+                </div>
+                <div className="absolute top-4 left-4 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                  <span className="text-xs font-bold text-white uppercase tracking-wider">Guia</span>
+                </div>
+                <div className="absolute bottom-4 right-4 w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                  <svg className="w-7 h-7 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                </div>
+              </div>
+              <div className="p-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2.5 py-1 bg-blue-50 text-blue-700 text-[11px] font-bold rounded-md uppercase tracking-wide">Tasacion</span>
+                  <span className="text-xs text-slate-400">7 min de lectura</span>
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors duration-300 leading-snug">
+                  La guia definitiva para tasar autos en 2026
+                </h3>
+                <p className="mt-3 text-sm text-slate-500 leading-relaxed line-clamp-2">
+                  Metodologias, herramientas y errores comunes al tasar vehiculos usados. Todo lo que necesitas saber en un solo lugar.
+                </p>
+                <div className="mt-5 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 bg-blue-100 rounded-full flex items-center justify-center">
+                      <span className="text-blue-700 text-[10px] font-bold">D</span>
+                    </div>
+                    <span className="text-xs text-slate-400">Daniel AutoIA</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 group-hover:gap-2 transition-all duration-300">
+                    Leer
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            {/* Artículo 3 - IA */}
+            <a href="/blog/ia-mercado-automotor" className="group block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
+              <div className="relative h-52 bg-gradient-to-br from-purple-600 via-purple-500 to-pink-400 overflow-hidden">
+                <div className="absolute inset-0 opacity-20">
+                  <svg className="w-full h-full" viewBox="0 0 400 200" fill="none">
+                    <polygon points="200,20 380,180 20,180" fill="white" />
+                  </svg>
+                </div>
+                <div className="absolute top-4 left-4 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                  <span className="text-xs font-bold text-white uppercase tracking-wider">Tendencia</span>
+                </div>
+                <div className="absolute bottom-4 right-4 w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                  <svg className="w-7 h-7 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                </div>
+              </div>
+              <div className="p-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2.5 py-1 bg-purple-50 text-purple-700 text-[11px] font-bold rounded-md uppercase tracking-wide">IA</span>
+                  <span className="text-xs text-slate-400">4 min de lectura</span>
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors duration-300 leading-snug">
+                  El impacto de la IA en el mercado automotor
+                </h3>
+                <p className="mt-3 text-sm text-slate-500 leading-relaxed line-clamp-2">
+                  Como la inteligencia artificial esta cambiando la forma de vender, cotizar y atender clientes en el sector automotor.
+                </p>
+                <div className="mt-5 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 bg-purple-100 rounded-full flex items-center justify-center">
+                      <span className="text-purple-700 text-[10px] font-bold">D</span>
+                    </div>
+                    <span className="text-xs text-slate-400">Daniel AutoIA</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 group-hover:gap-2 transition-all duration-300">
+                    Leer
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+      </FadeIn>
+
+      {/* ===== TESTIMONIOS / RESEÑAS ===== */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Testimonios</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
+              Lo que dicen nuestros clientes
+            </h2>
+            <p className="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
+              Concesionarias de todo el pais ya confian en AutoIA para vender mas.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Testimonio 1 */}
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-600 leading-relaxed text-sm mb-6">
+                &quot;Desde que implementamos AutoIA, cerramos un 35% mas de ventas. El cotizador conectado a MercadoLibre nos dio mucha credibilidad con los clientes.&quot;
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <span className="text-blue-600 font-bold text-xs">ML</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900 text-sm">Martin Lopez</p>
+                  <p className="text-slate-400 text-xs">Concesionaria Lopez, Cordoba</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Testimonio 2 */}
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-600 leading-relaxed text-sm mb-6">
+                &quot;El bot de WhatsApp nos cambio la vida. Atiende los fines de semana y feriados, y nos deja leads calificados. Es como tener un vendedor extra sin sueldo.&quot;
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <span className="text-green-600 font-bold text-xs">GR</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900 text-sm">Garcia & Rodriguez</p>
+                  <p className="text-slate-400 text-xs">Automotora del Sur, Buenos Aires</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Testimonio 3 */}
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-600 leading-relaxed text-sm mb-6">
+                &quot;Lo que mas nos gusta es la personalizacion. Nuestra web parece hecha a medida, pero fue todo automatico. Los clientes piensan que gastamos fortuna.&quot;
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <span className="text-purple-600 font-bold text-xs">CF</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900 text-sm">Carlos Fernandez</p>
+                  <p className="text-slate-400 text-xs">AutoCenter, Rosario</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Testimonio 4 */}
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-600 leading-relaxed text-sm mb-6">
+                &quot;Ahorramos 40 horas al mes en atencion telefonica. Ahora nuestro equipo se dedica a cerrar ventas en lugar de contestar las mismas preguntas.&quot;
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
+                  <span className="text-amber-600 font-bold text-xs">RM</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900 text-sm">Ricardo Martinez</p>
+                  <p className="text-slate-400 text-xs">Autos del Norte, Mendoza</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Testimonio 5 */}
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-600 leading-relaxed text-sm mb-6">
+                &quot;La instalacion fue rapidisima, en 10 minutos ya teniamos todo funcionando. El soporte tecnico es excelente, siempre responden al toque.&quot;
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center">
+                  <span className="text-rose-600 font-bold text-xs">SP</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900 text-sm">Sofia Perez</p>
+                  <p className="text-slate-400 text-xs">Sur Motors, La Plata</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Testimonio 6 */}
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-600 leading-relaxed text-sm mb-6">
+                &quot;Pasamos de perder leads los findes a tener el 80% calificados automaticamente. AutoIA es la mejor inversion que hicimos este ano.&quot;
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                  <span className="text-indigo-600 font-bold text-xs">JG</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900 text-sm">Jorge Gonzalez</p>
+                  <p className="text-slate-400 text-xs">Automotora Central, Santa Fe</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== FOOTER ===== */}
+      <footer className="border-t border-slate-200 bg-slate-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid md:grid-cols-4 gap-8">
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">A</span>
+                </div>
+                <span className="text-xl font-bold text-white">AutoIA</span>
+              </div>
+              <p className="text-slate-400 text-sm max-w-xs">
+                Inteligencia artificial para concesionarias automotor en Argentina. Web, cotizador y WhatsApp.
+              </p>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-white text-sm mb-4">Producto</h4>
+              <ul className="space-y-2">
+                <li><a href="#como-funciona" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Como Funciona</a></li>
+                <li><a href="#demo" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Demo</a></li>
+                <li><a href="#pricing" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Precios</a></li>
+                <li><a href="#faq" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">FAQ</a></li>
+                <li><a href="/ayuda" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Centro de Ayuda</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-white text-sm mb-4">Comunidad</h4>
+              <ul className="space-y-2">
+                <li><a href="/referidos" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Programa de Referidos</a></li>
+                <li><a href="/partners" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Programa de Partners</a></li>
+                <li><a href="/blog" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Blog</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-white text-sm mb-4">Legal</h4>
+              <ul className="space-y-2">
+                <li><a href="/terminos" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Terminos y Condiciones</a></li>
+                <li><a href="/privacidad" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Politicas de Privacidad</a></li>
+                <li><a href="mailto:hola@autoia.com.ar" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Contacto</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p className="text-sm text-slate-500">&copy; 2025 AutoIA. Todos los derechos reservados.</p>
+            <div className="flex gap-4">
+              <a href="#" className="text-slate-500 hover:text-white transition-colors duration-200">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" /></svg>
+              </a>
+              <a href="#" className="text-slate-500 hover:text-white transition-colors duration-200">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
+              </a>
+              <a href="#" className="text-slate-500 hover:text-white transition-colors duration-200">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" /></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* ===== WIDGET CHAT FLOTANTE ===== */}
+      {/* Boton flotante */}
+      <button
+        onClick={() => setChatOpen(!chatOpen)}
+        className={`fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 ease-in-out hover:scale-110 ${
+          chatOpen ? 'bg-slate-800 rotate-0' : 'bg-blue-600 hover:bg-blue-700 hover:shadow-blue-500/40 animate-bounce'
+        }`}
+      >
+        {chatOpen ? (
+          <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        ) : (
+          <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+        )}
+      </button>
+
+      {/* Ventana de chat */}
+      {chatOpen && (
+        <div className="fixed bottom-24 right-6 z-40 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transition-all duration-300 ease-in-out">
+          {/* Header */}
+          <div className="bg-blue-600 px-4 py-3 flex items-center gap-3">
+            <div className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center">
+              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-white font-semibold text-sm">Mimo Auto IA</p>
+              <p className="text-blue-200 text-xs flex items-center gap-1">
+                <span className="w-1.5 h-1.5 bg-green-400 rounded-full inline-block"></span>
+                En linea
+              </p>
+            </div>
+          </div>
+
+          {/* Mensajes */}
+          <div className="h-72 overflow-y-auto p-4 space-y-3 bg-slate-50">
+            {chatMessages.map((msg, i) => (
+              <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[80%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${
+                  msg.role === 'user'
+                    ? 'bg-blue-600 text-white rounded-br-md'
+                    : 'bg-white text-slate-700 border border-slate-100 shadow-sm rounded-bl-md'
+                }`}>
+                  {msg.text}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Input */}
+          <div className="p-3 border-t border-slate-100 bg-white">
+            <form
+              onSubmit={(e) => { e.preventDefault(); handleChatSend() }}
+              className="flex items-center gap-2"
+            >
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Escribi un mensaje..."
+                className="flex-1 px-4 py-2.5 bg-slate-100 rounded-full text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+              />
+              <button
+                type="submit"
+                className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 hover:bg-blue-700 hover:shadow-md"
+              >
+                <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ===== MODAL LEAD CAPTURE ===== */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
+
+          {/* Modal */}
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            {/* Header */}
+            <div className="bg-blue-600 px-6 py-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-bold text-white">Empeza tu prueba gratis</h3>
+                  <p className="text-blue-100 text-sm mt-0.5">14 dias sin compromiso</p>
+                </div>
+                <button onClick={closeModal} className="text-blue-200 hover:text-white transition-colors duration-200">
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            {/* Body */}
+            <div className="px-6 py-6">
+              {leadEnviado ? (
+                <div className="text-center py-8">
+                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
+                    </svg>
+                  </div>
+                  <h4 className="text-lg font-bold text-slate-900 mb-2">Genial!</h4>
+                  <p className="text-sm text-slate-500">
+                    Estamos preparando tu entorno de prueba. Te contactaremos en los proximos 15 minutos.
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitLead} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Nombre de la Concesionaria</label>
+                    <input
+                      type="text"
+                      required
+                      value={leadForm.concesionaria}
+                      onChange={(e) => setLeadForm({ ...leadForm, concesionaria: e.target.value })}
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                      placeholder="Ej: Concesionaria Lopez"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Tu Nombre</label>
+                    <input
+                      type="text"
+                      required
+                      value={leadForm.nombre}
+                      onChange={(e) => setLeadForm({ ...leadForm, nombre: e.target.value })}
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                      placeholder="Ej: Martin Lopez"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                    <input
+                      type="email"
+                      required
+                      value={leadForm.email}
+                      onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                      placeholder="tu@email.com"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Cuantos autos tenes en stock?</label>
+                    <select
+                      required
+                      value={leadForm.autos}
+                      onChange={(e) => setLeadForm({ ...leadForm, autos: e.target.value })}
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white"
+                    >
+                      <option value="">Selecciona un rango</option>
+                      <option value="1-10">1 a 10 autos</option>
+                      <option value="11-30">11 a 30 autos</option>
+                      <option value="31-50">31 a 50 autos</option>
+                      <option value="51-100">51 a 100 autos</option>
+                      <option value="100+">Mas de 100 autos</option>
+                    </select>
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5 mt-2"
+                  >
+                    Quiero mi prueba gratis
+                  </button>
+                  <p className="text-xs text-slate-400 text-center">
+                    Sin tarjeta de credito. Cancela cuando quieras.
+                  </p>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
