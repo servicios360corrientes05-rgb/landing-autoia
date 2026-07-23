@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+function getResend() {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) return null
+  return new Resend(apiKey)
+}
 
 // Webhook que MercadoPago llama cuando un pago cambia de estado
 // Documentacion: https://www.mercadopago.com.ar/developers/en/docs/your-integrations/notifications/webhooks
@@ -30,7 +34,8 @@ export async function POST(req: NextRequest) {
         // await db.vehicles.update({ id: vehicleId }, { status: 'reservado' })
 
         // 2. Enviar email de confirmacion al vendedor
-        await resend.emails.send({
+        const resend = getResend()
+        await resend?.emails.send({
           from: 'AutoIA <notificaciones@autoia.com.ar>',
           to: 'daniel@autoia.com.ar',
           subject: `Reserva confirmada! Auto vendido por seña - Cotizacion #${cotizacionId}`,

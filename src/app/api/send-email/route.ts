@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+function getResend() {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) return null
+  return new Resend(apiKey)
+}
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
     const { type, concesionaria, nombre, email, autos, colegaNombre, colegaEmail, colegaTelefono, colegaEmpresa } = body
 
+    const resend = getResend()
+
     if (type === 'lead') {
       // Email al dueño (Daniel)
-      await resend.emails.send({
+      await resend?.emails.send({
         from: 'AutoIA <notificaciones@autoia.com.ar>',
         to: 'daniel@autoia.com.ar',
         subject: `Nuevo Lead B2B: ${concesionaria}`,
@@ -29,7 +35,7 @@ export async function POST(req: NextRequest) {
       })
 
       // Email de bienvenida a la agencia
-      await resend.emails.send({
+      await resend?.emails.send({
         from: 'AutoIA <hola@autoia.com.ar>',
         to: email,
         subject: `Bienvenido a AutoIA, ${concesionaria}!`,
@@ -65,7 +71,7 @@ export async function POST(req: NextRequest) {
 
     if (type === 'referral') {
       // Email al dueño (Daniel) con la referencia
-      await resend.emails.send({
+      await resend?.emails.send({
         from: 'AutoIA <notificaciones@autoia.com.ar>',
         to: 'daniel@autoia.com.ar',
         subject: `Nueva Referencia: ${colegaNombre} de ${nombre}`,
