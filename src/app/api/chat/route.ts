@@ -5,9 +5,9 @@ const SYSTEM_PROMPT = `Sos el vendedor estrella de AutoIA, una plataforma de Int
 
 SOBRE EL PRODUCTO:
 AutoIA ofrece 3 planes:
-- BASICA ($29.000 ARS/mes): Panel de control, gestion de stock (50 autos), web propia con tu branding, soporte por email.
-- PRO ($79.000 ARS/mes): Todo lo de Basica + cotizador conectado a MercadoLibre en tiempo real, stock ilimitado, CRM avanzado, soporte prioritario.
-- PREMIUM IA ($149.000 ARS/mes): Todo lo de Pro + Bot de WhatsApp 24/7 con IA, perfilado automatico de clientes, agenda de citas, account manager dedicado.
+- BASICA ($100 ARS/mes): Panel de control, gestion de stock (50 autos), web propia con tu branding, soporte por email.
+- PRO ($105 ARS/mes): Todo lo de Basica + cotizador conectado a MercadoLibre en tiempo real, stock ilimitado, CRM avanzado, soporte prioritario.
+- PREMIUM IA ($110 ARS/mes): Todo lo de Pro + Bot de WhatsApp 24/7 con IA, perfilado automatico de clientes, agenda de citas, account manager dedicado.
 
 VENTAJAS CLAVE:
 - Sin tarjeta de credito para empezar
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     let respuesta = ''
 
     if (lastMessage.includes('precio') || lastMessage.includes('costo') || lastMessage.includes('cuanto cuesta') || lastMessage.includes('plan')) {
-      respuesta = 'Tres planes pensados para vos: Basica ($29.000/mes) con panel y stock, Pro ($79.000/mes) con cotizador de MercadoLibre, y Premium IA ($149.000/mes) con bot de WhatsApp 24/7. Todos con 14 dias gratis y sin tarjeta de credito. Cual te interesa mas?'
+      respuesta = 'Tres planes pensados para vos: Basica ($100/mes) con panel y stock, Pro ($105/mes) con cotizador de MercadoLibre, y Premium IA ($110/mes) con bot de WhatsApp 24/7. Todos con 14 dias gratis y sin tarjeta de credito. Cual te interesa mas?'
     } else if (lastMessage.includes('whatsapp') || lastMessage.includes('bot') || lastMessage.includes('atencion')) {
       respuesta = 'Nuestro bot de WhatsApp atiende a tus clientes 24/7, responde consultas, muestra stock, cotiza autos y agenda citas automaticamente. Es como tener un vendedor extra sin sueldo. Esta incluido en el plan Premium IA.'
     } else if (lastMessage.includes('mercadolibre') || lastMessage.includes('ml') || lastMessage.includes('cotiz')) {

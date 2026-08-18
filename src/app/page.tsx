@@ -1091,21 +1091,6 @@ export default function LandingPage() {
             </div>
           </FadeIn>
 
-          {anual && (
-            <FadeIn delay={0}>
-              <div className="text-center mb-8">
-                <span className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 text-sm font-semibold rounded-full border border-emerald-200">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="endl" />
-                  </svg>
-                  {moneda === 'ARS'
-                    ? `Te ahorras $${(29000 * 12 * 0.20).toLocaleString('es-AR')} al año en el plan Básica`
-                    : `Te ahorras $${(29 * 12 * 0.20).toFixed(0)} al año en el plan Básica`}
-                </span>
-              </div>
-            </FadeIn>
-          )}
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
             {/* Plan Basica */}
             <FadeIn delay={0}>
@@ -1118,16 +1103,16 @@ export default function LandingPage() {
                 {anual ? (
                   <>
                     <span className="text-4xl font-bold text-slate-900">
-                      {moneda === 'ARS' ? `$${(29000 * 0.80).toLocaleString('es-AR')}` : `$${(29 * 0.80).toFixed(0)}`}
+                      {moneda === 'ARS' ? `$${(100 * 0.80).toLocaleString('es-AR')}` : `$${(100 * 0.80).toFixed(0)}`}
                     </span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                     <span className="ml-2 text-xs text-slate-400 line-through">
-                      {moneda === 'ARS' ? '$29.000' : '$29'}
+                      {moneda === 'ARS' ? '$100' : '$100'}
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$29.000' : '$29'}</span>
+                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$100' : '$100'}</span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                   </>
                 )}
@@ -1181,16 +1166,16 @@ export default function LandingPage() {
                 {anual ? (
                   <>
                     <span className="text-4xl font-bold text-slate-900">
-                      {moneda === 'ARS' ? `$${(79000 * 0.80).toLocaleString('es-AR')}` : `$${(79 * 0.80).toFixed(0)}`}
+                      {moneda === 'ARS' ? `$${(105 * 0.80).toLocaleString('es-AR')}` : `$${(105 * 0.80).toFixed(0)}`}
                     </span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                     <span className="ml-2 text-xs text-slate-400 line-through">
-                      {moneda === 'ARS' ? '$79.000' : '$79'}
+                      {moneda === 'ARS' ? '$105' : '$105'}
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$79.000' : '$79'}</span>
+                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$105' : '$105'}</span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                   </>
                 )}
@@ -1247,16 +1232,16 @@ export default function LandingPage() {
                 {anual ? (
                   <>
                     <span className="text-4xl font-bold text-slate-900">
-                      {moneda === 'ARS' ? `$${(149000 * 0.80).toLocaleString('es-AR')}` : `$${(149 * 0.80).toFixed(0)}`}
+                      {moneda === 'ARS' ? `$${(110 * 0.80).toLocaleString('es-AR')}` : `$${(110 * 0.80).toFixed(0)}`}
                     </span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                     <span className="ml-2 text-xs text-slate-400 line-through">
-                      {moneda === 'ARS' ? '$149.000' : '$149'}
+                      {moneda === 'ARS' ? '$110' : '$110'}
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$149.000' : '$149'}</span>
+                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$110' : '$110'}</span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                   </>
                 )}
@@ -1915,9 +1900,9 @@ export default function LandingPage() {
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">1. Seleccioná tu Plan</label>
                     <div className="grid grid-cols-3 gap-2">
                       {[
-                        { id: 'basica' as const, name: 'Básica', price: '$29.000' },
-                        { id: 'pro' as const, name: 'Pro', price: '$79.000', popular: true },
-                        { id: 'premium' as const, name: 'Premium IA', price: '$149.000' },
+                        { id: 'basica' as const, name: 'Básica', price: '$100' },
+                        { id: 'pro' as const, name: 'Pro', price: '$105', popular: true },
+                        { id: 'premium' as const, name: 'Premium IA', price: '$110' },
                       ].map((p) => (
                         <button
                           type="button"
