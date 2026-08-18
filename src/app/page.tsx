@@ -16,12 +16,17 @@ export default function LandingPage() {
   const [autoSeleccionado, setAutoSeleccionado] = useState<number | null>(null)
   const [mostrarAlerta, setMostrarAlerta] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
+  const [selectedPlan, setSelectedPlan] = useState<'basica' | 'pro' | 'premium'>('pro')
   const [leadEnviado, setLeadEnviado] = useState(false)
+  const [loadingOnboard, setLoadingOnboard] = useState(false)
+  const [onboardError, setOnboardError] = useState<string | null>(null)
   const [leadForm, setLeadForm] = useState({
     concesionaria: '',
     nombre: '',
     email: '',
-    autos: '',
+    telefono: '',
+    password: '',
+    autos: '11-30',
   })
   const [consultas, setConsultas] = useState(200)
   const [moneda, setMoneda] = useState<'ARS' | 'USD'>('ARS')
@@ -47,29 +52,85 @@ export default function LandingPage() {
     setTimeout(() => setMostrarAlerta(false), 3500)
   }
 
-  const handleSubmitLead = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLeadEnviado(true)
-    try {
-      await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'lead', ...leadForm }),
-      })
-    } catch {
-      // El formulario ya muestra exito al usuario
-    }
-    setTimeout(() => {
-      setModalOpen(false)
-      setLeadEnviado(false)
-      setLeadForm({ concesionaria: '', nombre: '', email: '', autos: '' })
-    }, 4000)
+  const openModalWithPlan = (plan: 'basica' | 'pro' | 'premium' = 'pro') => {
+    setSelectedPlan(plan)
+    setOnboardError(null)
+    setModalOpen(true)
   }
 
-  const openModal = () => setModalOpen(true)
+  const openModal = () => openModalWithPlan('pro')
   const closeModal = () => {
     setModalOpen(false)
     setLeadEnviado(false)
+    setOnboardError(null)
+  }
+
+  const handleSubmitOnboarding = async (e: React.FormEvent, paymentMode: 'trial' | 'mercadopago') => {
+    e.preventDefault()
+    setLoadingOnboard(true)
+    setOnboardError(null)
+
+    try {
+      // 1. Registro del tenant en panel-006
+      const regRes = await fetch(`${panelUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: leadForm.email,
+          password: leadForm.password || "AutoIA123!",
+          businessName: leadForm.concesionaria,
+          phone: leadForm.telefono,
+          plan: selectedPlan,
+        }),
+      })
+
+      const regData = await regRes.json()
+
+      if (!regRes.ok || !regData.success) {
+        throw new Error(regData.error || 'No se pudo crear la cuenta de la concesionaria')
+      }
+
+      const tenantId = regData.tenantId
+
+      // 2. Si eligió prueba gratis (14 días), redirigir directamente al panel configuracion
+      if (paymentMode === 'trial') {
+        setLeadEnviado(true)
+        setTimeout(() => {
+          window.location.href = regData.redirectUrl || `${panelUrl}/dashboard/configuracion?welcome=true&email=${encodeURIComponent(leadForm.email)}`
+        }, 1200)
+        return
+      }
+
+      // 3. Si eligió pagar con Mercado Pago, generar checkout
+      const checkRes = await fetch(`${panelUrl}/api/subscriptions/checkout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tenantId,
+          planType: selectedPlan.toUpperCase(),
+        }),
+      })
+
+      const checkData = await checkRes.json()
+
+      if (checkData.success && checkData.initPoint) {
+        window.location.href = checkData.initPoint
+      } else if (checkData.message) {
+        window.location.href = `${panelUrl}/dashboard/configuracion?welcome=true&email=${encodeURIComponent(leadForm.email)}`
+      } else {
+        throw new Error(checkData.error || 'Error al conectar con Mercado Pago')
+      }
+
+    } catch (err: any) {
+      console.error('Error onboarding:', err)
+      setOnboardError(err.message || 'Ocurrió un error inesperado')
+    } finally {
+      setLoadingOnboard(false)
+    }
+  }
+
+  const handleSubmitLead = async (e: React.FormEvent) => {
+    handleSubmitOnboarding(e, 'trial')
   }
 
   const horasAhorradas = Math.round((consultas * 15) / 60)
@@ -118,8 +179,20 @@ export default function LandingPage() {
               <a href="#pricing" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Precios</a>
               <a href="/blog" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Blog</a>
               <a href="#demo" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Demo</a>
+              
+              {/* Acceso directo al Panel de Concesionarias */}
+              <a
+                href={`${panelUrl}/login`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1"
+              >
+                <span>Ingresar al Panel</span>
+                <span className="text-xs">→</span>
+              </a>
+
               <button
-                onClick={openModal}
+                onClick={() => openModalWithPlan('pro')}
                 className="px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5"
               >
                 Pedir el alta
@@ -149,8 +222,9 @@ export default function LandingPage() {
               <a href="#como-funciona" className="block text-sm text-slate-600 hover:text-slate-900">Como Funciona</a>
               <a href="#demo" className="block text-sm text-slate-600 hover:text-slate-900">Demo</a>
               <a href="#pricing" className="block text-sm text-slate-600 hover:text-slate-900">Precios</a>
+              <a href={`${panelUrl}/login`} target="_blank" rel="noreferrer" className="block text-sm font-bold text-blue-600">Ingresar al Panel →</a>
               <button
-                onClick={() => { setMobileMenuOpen(false); openModal() }}
+                onClick={() => { setMobileMenuOpen(false); openModalWithPlan('pro') }}
                 className="block w-full text-center px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg transition-all duration-300 ease-in-out hover:bg-blue-700"
               >
                 Pedir el alta
@@ -1084,7 +1158,10 @@ export default function LandingPage() {
                   Soporte por email
                 </li>
               </ul>
-              <button className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md">
+              <button
+                onClick={() => openModalWithPlan('basica')}
+                className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md"
+              >
                 Empezar Gratis
               </button>
             </div>
@@ -1150,7 +1227,10 @@ export default function LandingPage() {
                   Soporte prioritario
                 </li>
               </ul>
-              <button className="w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5">
+              <button
+                onClick={() => openModalWithPlan('pro')}
+                className="w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5"
+              >
                 Empezar Gratis
               </button>
             </div>
@@ -1213,7 +1293,10 @@ export default function LandingPage() {
                   Account manager dedicado
                 </li>
               </ul>
-              <button className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md">
+              <button
+                onClick={() => openModalWithPlan('premium')}
+                className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md"
+              >
                 Empezar Gratis
               </button>
             </div>
@@ -1665,7 +1748,7 @@ export default function LandingPage() {
                 <li><a href="#como-funciona" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Como Funciona</a></li>
                 <li><a href="#demo" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Demo</a></li>
                 <li><a href="#pricing" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Precios</a></li>
-                <li><a href="#faq" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">FAQ</a></li>
+                <li><a href={`${panelUrl}/login`} target="_blank" rel="noreferrer" className="text-sm text-blue-400 font-semibold hover:text-blue-300 transition-colors duration-200">Ingresar al Panel →</a></li>
                 <li><a href="/ayuda" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Centro de Ayuda</a></li>
               </ul>
             </div>
@@ -1680,10 +1763,11 @@ export default function LandingPage() {
             </div>
 
             <div>
-              <h4 className="font-semibold text-white text-sm mb-4">Legal</h4>
+              <h4 className="font-semibold text-white text-sm mb-4">Legal & Administración</h4>
               <ul className="space-y-2">
                 <li><a href="/terminos" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Terminos y Condiciones</a></li>
                 <li><a href="/privacidad" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Politicas de Privacidad</a></li>
+                <li><a href={`${panelUrl}/admin`} target="_blank" rel="noreferrer" className="text-sm text-amber-400/90 hover:text-amber-300 font-medium transition-colors duration-200">Portal SuperAdmin (CEO) 🔒</a></li>
                 <li><a href="mailto:hola@autoia.com.ar" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Contacto</a></li>
               </ul>
             </div>
@@ -1785,20 +1869,20 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* ===== MODAL LEAD CAPTURE ===== */}
+      {/* ===== MODAL ONBOARDING & SUSCRIPCIÓN ===== */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={closeModal} />
 
           {/* Modal */}
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100 max-h-[90vh] flex flex-col">
             {/* Header */}
-            <div className="bg-blue-600 px-6 py-5">
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-5 text-white shrink-0">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-bold text-white">Empeza tu prueba gratis</h3>
-                  <p className="text-blue-100 text-sm mt-0.5">14 dias sin compromiso</p>
+                  <h3 className="text-lg font-bold text-white">Alta de Concesionaria</h3>
+                  <p className="text-blue-100 text-xs mt-0.5">Acceso inmediato al panel de control y cotizador</p>
                 </div>
                 <button onClick={closeModal} className="text-blue-200 hover:text-white transition-colors duration-200">
                   <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1809,79 +1893,158 @@ export default function LandingPage() {
             </div>
 
             {/* Body */}
-            <div className="px-6 py-6">
+            <div className="px-6 py-5 overflow-y-auto space-y-4">
               {leadEnviado ? (
                 <div className="text-center py-8">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
                     </svg>
                   </div>
-                  <h4 className="text-lg font-bold text-slate-900 mb-2">Genial!</h4>
-                  <p className="text-sm text-slate-500">
-                    Estamos preparando tu entorno de prueba. Te contactaremos en los proximos 15 minutos.
+                  <h4 className="text-xl font-bold text-slate-900 mb-1">¡Cuenta creada con éxito!</h4>
+                  <p className="text-sm text-slate-500 mb-4">
+                    Redirigiendo a la configuración de tu concesionaria...
                   </p>
+                  <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmitLead} className="space-y-4">
+                <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+                  
+                  {/* Selector de Plan */}
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Nombre de la Concesionaria</label>
-                    <input
-                      type="text"
-                      required
-                      value={leadForm.concesionaria}
-                      onChange={(e) => setLeadForm({ ...leadForm, concesionaria: e.target.value })}
-                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                      placeholder="Ej: Concesionaria Lopez"
-                    />
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">1. Seleccioná tu Plan</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { id: 'basica' as const, name: 'Básica', price: '$29.000' },
+                        { id: 'pro' as const, name: 'Pro', price: '$79.000', popular: true },
+                        { id: 'premium' as const, name: 'Premium IA', price: '$149.000' },
+                      ].map((p) => (
+                        <button
+                          type="button"
+                          key={p.id}
+                          onClick={() => setSelectedPlan(p.id)}
+                          className={`p-2.5 rounded-xl border text-center transition-all ${
+                            selectedPlan === p.id
+                              ? 'border-blue-600 bg-blue-50/80 text-blue-900 ring-2 ring-blue-500/20 font-bold'
+                              : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-slate-50/50'
+                          }`}
+                        >
+                          <p className="text-xs font-bold">{p.name}</p>
+                          <p className="text-sm font-extrabold text-blue-600">{p.price}</p>
+                          <span className="text-[10px] text-slate-400">/mes</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
+
+                  {onboardError && (
+                    <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
+                      <svg className="w-4 h-4 shrink-0 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                      </svg>
+                      <span>{onboardError}</span>
+                    </div>
+                  )}
+
+                  {/* Datos de la Concesionaria */}
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Tu Nombre</label>
-                    <input
-                      type="text"
-                      required
-                      value={leadForm.nombre}
-                      onChange={(e) => setLeadForm({ ...leadForm, nombre: e.target.value })}
-                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                      placeholder="Ej: Martin Lopez"
-                    />
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">2. Datos de tu Concesionaria</label>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Nombre de la Agencia / Concesionaria</label>
+                        <input
+                          type="text"
+                          required
+                          value={leadForm.concesionaria}
+                          onChange={(e) => setLeadForm({ ...leadForm, concesionaria: e.target.value })}
+                          className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="Ej: Automotores del Centro"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-medium text-slate-600 mb-1">Tu Nombre</label>
+                          <input
+                            type="text"
+                            required
+                            value={leadForm.nombre}
+                            onChange={(e) => setLeadForm({ ...leadForm, nombre: e.target.value })}
+                            className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Martín López"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-600 mb-1">Teléfono / WhatsApp</label>
+                          <input
+                            type="tel"
+                            required
+                            value={leadForm.telefono}
+                            onChange={(e) => setLeadForm({ ...leadForm, telefono: e.target.value })}
+                            className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="+54 9 11 ..."
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-medium text-slate-600 mb-1">Email Comercial (Login)</label>
+                          <input
+                            type="email"
+                            required
+                            value={leadForm.email}
+                            onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
+                            className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="contacto@agencia.com"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-600 mb-1">Contraseña de Acceso</label>
+                          <input
+                            type="password"
+                            required
+                            value={leadForm.password}
+                            onChange={(e) => setLeadForm({ ...leadForm, password: e.target.value })}
+                            className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Mínimo 6 caracteres"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
-                    <input
-                      type="email"
-                      required
-                      value={leadForm.email}
-                      onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
-                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                      placeholder="tu@email.com"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Cuantos autos tenes en stock?</label>
-                    <select
-                      required
-                      value={leadForm.autos}
-                      onChange={(e) => setLeadForm({ ...leadForm, autos: e.target.value })}
-                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white"
+
+                  {/* Botones de Acción */}
+                  <div className="pt-3 space-y-2">
+                    <button
+                      type="button"
+                      disabled={loadingOnboard || !leadForm.concesionaria || !leadForm.email}
+                      onClick={(e) => handleSubmitOnboarding(e, 'trial')}
+                      className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-500/25 hover:from-blue-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                     >
-                      <option value="">Selecciona un rango</option>
-                      <option value="1-10">1 a 10 autos</option>
-                      <option value="11-30">11 a 30 autos</option>
-                      <option value="31-50">31 a 50 autos</option>
-                      <option value="51-100">51 a 100 autos</option>
-                      <option value="100+">Mas de 100 autos</option>
-                    </select>
+                      {loadingOnboard ? (
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      ) : (
+                        <>
+                          <span>🚀 Comenzar Prueba Gratis (14 Días)</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={loadingOnboard || !leadForm.concesionaria || !leadForm.email}
+                      onClick={(e) => handleSubmitOnboarding(e, 'mercadopago')}
+                      className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                      <span>💳 Pagar y Activar Suscripción con Mercado Pago</span>
+                    </button>
+
+                    <p className="text-[11px] text-slate-400 text-center pt-1">
+                      Acceso instantáneo a tu panel en <span className="font-semibold text-slate-600">panel-006.vercel.app/dashboard</span>
+                    </p>
                   </div>
-                  <button
-                    type="submit"
-                    className="w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5 mt-2"
-                  >
-                    Quiero mi prueba gratis
-                  </button>
-                  <p className="text-xs text-slate-400 text-center">
-                    Sin tarjeta de credito. Cancela cuando quieras.
-                  </p>
+
                 </form>
               )}
             </div>

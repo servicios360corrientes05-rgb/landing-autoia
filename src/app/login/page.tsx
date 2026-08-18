@@ -1,98 +1,75 @@
 'use client'
 
-import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [magicSent, setMagicSent] = useState(false)
-  const [mode, setMode] = useState<'password' | 'magic'>('password')
-  const router = useRouter()
-  const supabase = createClient()
+  const [panelUrl, setPanelUrl] = useState("https://panel-006.vercel.app")
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
-
-    if (mode === 'magic') {
-      const { error } = await supabase.auth.signInWithOtp({ email })
-      if (error) setError(error.message)
-      else setMagicSent(true)
-      setLoading(false)
-      return
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hostname === "localhost") {
+      setPanelUrl("http://localhost:3000")
     }
-
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) {
-      setError(error.message)
-      setLoading(false)
-    } else {
-      router.push('/admin')
-      router.refresh()
-    }
-  }
+  }, [])
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-              <span className="text-white font-bold">A</span>
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
+              <span className="text-white font-bold text-lg">A</span>
             </div>
             <span className="text-2xl font-bold text-slate-900">AutoIA</span>
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900">Ingresar al Panel</h1>
-          <p className="text-slate-500 mt-1">Accede a tu dashboard de concesionaria.</p>
+          <h1 className="text-2xl font-bold text-slate-900">Ingreso a la Plataforma</h1>
+          <p className="text-slate-500 mt-1 text-sm">Selecciona tu tipo de acceso para continuar.</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-          {magicSent ? (
-            <div className="text-center py-6">
-              <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-7 h-7 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" /></svg>
-              </div>
-              <h3 className="font-bold text-slate-900 mb-1">Revisa tu email</h3>
-              <p className="text-sm text-slate-500">Te enviamos un link magico a <strong>{email}</strong>. Hace clic en el para ingresar.</p>
-              <button onClick={() => setMagicSent(false)} className="mt-4 text-sm text-blue-600 hover:text-blue-700 font-medium">Volver al login</button>
-            </div>
-          ) : (
-            <form onSubmit={handleLogin} className="space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-6 space-y-4">
+          
+          {/* Opción 1: Dueño de Concesionaria */}
+          <a
+            href={`${panelUrl}/login`}
+            className="block p-5 rounded-xl border-2 border-blue-600 bg-blue-50/50 hover:bg-blue-50 transition-all text-left group"
+          >
+            <div className="flex items-center justify-between">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
-                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="tu@email.com" />
+                <p className="text-xs font-black uppercase tracking-wider text-blue-600">Panel de Control</p>
+                <h3 className="text-lg font-bold text-slate-900 mt-0.5 group-hover:text-blue-700">Dueños de Concesionaria</h3>
+                <p className="text-xs text-slate-500 mt-1">Gestión de stock, tasador, cotizaciones y WhatsApp IA</p>
               </div>
+              <span className="text-blue-600 font-bold text-xl group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
 
-              {mode === 'password' && (
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Contrasena</label>
-                  <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tu contrasena" />
-                </div>
-              )}
+          {/* Opción 2: SuperAdmin CEO */}
+          <a
+            href={`${panelUrl}/admin`}
+            className="block p-5 rounded-xl border border-slate-200 bg-slate-900 text-white hover:bg-slate-800 transition-all text-left group"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-black uppercase tracking-wider text-amber-400">Administración Central</p>
+                <h3 className="text-lg font-bold text-white mt-0.5 group-hover:text-amber-300">Portal SuperAdmin (CEO) 🔒</h3>
+                <p className="text-xs text-slate-400 mt-1">Métricas SaaS, auditoría de pagos MP, clientes y control global</p>
+              </div>
+              <span className="text-amber-400 font-bold text-xl group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
 
-              {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
-
-              <button type="submit" disabled={loading} className="w-full py-3 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 disabled:opacity-50">
-                {loading ? 'Ingresando...' : mode === 'password' ? 'Ingresar' : 'Enviar Link Magico'}
-              </button>
-
-              <button type="button" onClick={() => { setMode(mode === 'password' ? 'magic' : 'password'); setError('') }} className="w-full text-center text-sm text-slate-500 hover:text-blue-600 transition-colors">
-                {mode === 'password' ? 'Prefiero un link magico por email' : 'Prefiero usar mi contrasena'}
-              </button>
-            </form>
-          )}
+          <div className="pt-2 text-center">
+            <Link href="/#pricing" className="text-xs text-blue-600 hover:text-blue-700 font-medium">
+              ¿No tenés una cuenta aún? Empezá tu prueba gratis de 14 días
+            </Link>
+          </div>
         </div>
 
         <p className="text-center text-xs text-slate-400 mt-6">
-          No tenes cuenta? <Link href="/#pricing" className="text-blue-600 hover:text-blue-700">Solicita acceso</Link>
+          © 2025 AutoIA. Infraestructura y Panel en <span className="font-semibold text-slate-600">panel-006.vercel.app</span>
         </p>
       </div>
     </div>
   )
 }
+
