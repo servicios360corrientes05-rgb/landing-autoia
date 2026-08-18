@@ -72,6 +72,15 @@ export default function LandingPage() {
 
     try {
       // 1. Registro del tenant en panel-006
+      const generatedSlug = leadForm.concesionaria
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "") || `agencia-${Date.now()}`;
+
       const regRes = await fetch(`${panelUrl}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -79,6 +88,7 @@ export default function LandingPage() {
           email: leadForm.email,
           password: leadForm.password || "AutoIA123!",
           businessName: leadForm.concesionaria,
+          slug: generatedSlug,
           phone: leadForm.telefono,
           plan: selectedPlan,
         }),
@@ -91,12 +101,14 @@ export default function LandingPage() {
       }
 
       const tenantId = regData.tenantId
+      const cleanRedirectUrl = (url?: string) => (url || '').replace(/\s+/g, '').trim();
 
       // 2. Si eligió prueba gratis (14 días), redirigir directamente al panel configuracion
       if (paymentMode === 'trial') {
         setLeadEnviado(true)
         setTimeout(() => {
-          window.location.href = regData.redirectUrl || `${panelUrl}/dashboard/configuracion?welcome=true&email=${encodeURIComponent(leadForm.email)}`
+          const target = cleanRedirectUrl(regData.redirectUrl) || `${panelUrl}/dashboard/configuracion?welcome=true&email=${encodeURIComponent(leadForm.email)}`
+          window.location.href = target
         }, 1200)
         return
       }
@@ -114,7 +126,7 @@ export default function LandingPage() {
       const checkData = await checkRes.json()
 
       if (checkData.success && checkData.initPoint) {
-        window.location.href = checkData.initPoint
+        window.location.href = cleanRedirectUrl(checkData.initPoint)
       } else if (checkData.message) {
         window.location.href = `${panelUrl}/dashboard/configuracion?welcome=true&email=${encodeURIComponent(leadForm.email)}`
       } else {
