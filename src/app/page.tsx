@@ -103,17 +103,7 @@ export default function LandingPage() {
       const tenantId = regData.tenantId
       const cleanRedirectUrl = (url?: string) => (url || '').replace(/\s+/g, '').trim();
 
-      // 2. Si eligió prueba gratis (14 días), redirigir directamente al panel configuracion
-      if (paymentMode === 'trial') {
-        setLeadEnviado(true)
-        setTimeout(() => {
-          const target = cleanRedirectUrl(regData.redirectUrl) || `${panelUrl}/dashboard/configuracion?welcome=true&email=${encodeURIComponent(leadForm.email)}`
-          window.location.href = target
-        }, 1200)
-        return
-      }
-
-      // 3. Si eligió pagar con Mercado Pago, generar checkout
+      // 2. Generar checkout de pago con Mercado Pago
       const checkRes = await fetch(`${panelUrl}/api/subscriptions/checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1037,7 +1027,7 @@ export default function LandingPage() {
                 Elige el plan para tu concesionaria
               </h2>
               <p className="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
-                Todos los planes incluyen 7 dias de prueba gratis. Sin tarjeta de credito.
+                Elegí el plan ideal para escalar las ventas de tu concesionaria.
               </p>
             </div>
           </FadeIn>
@@ -1159,7 +1149,7 @@ export default function LandingPage() {
                 onClick={() => openModalWithPlan('basica')}
                 className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md"
               >
-                Empezar Gratis
+                Elegir Plan
               </button>
             </div>
             </FadeIn>
@@ -1228,7 +1218,7 @@ export default function LandingPage() {
                 onClick={() => openModalWithPlan('pro')}
                 className="w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5"
               >
-                Empezar Gratis
+                Elegir Plan
               </button>
             </div>
             </FadeIn>
@@ -1294,7 +1284,7 @@ export default function LandingPage() {
                 onClick={() => openModalWithPlan('premium')}
                 className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md"
               >
-                Empezar Gratis
+                Elegir Plan
               </button>
             </div>
             </FadeIn>
@@ -1355,8 +1345,8 @@ export default function LandingPage() {
                 a: 'Si. Usamos encriptacion de extremo a extremo, servidores en Argentina y cumplimos con la Ley de Proteccion de Datos Personales (Ley 25.326). Tus datos nunca se comparten con terceros.',
               },
               {
-                q: 'Puedo probar antes de contratar?',
-                a: 'Si! Todos los planes incluyen 14 dias de prueba gratis sin tarjeta de credito. Podes probar todas las funcionalidades antes de decidir.',
+                q: 'Cómo es el proceso de contratación?',
+                a: 'Elegís tu plan, completás los datos de tu concesionaria y activás tu suscripción mediante Mercado Pago. El acceso a tu panel es inmediato.',
               },
               {
                 q: 'El Bot de WhatsApp funciona 24/7?',
@@ -1405,7 +1395,7 @@ export default function LandingPage() {
                 onClick={openModal}
                 className="w-full sm:w-auto inline-block px-10 py-4 bg-white text-blue-600 font-bold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-50 hover:shadow-xl hover:-translate-y-0.5"
               >
-                Comenzar Prueba Gratis
+                Elegir Plan
               </button>
             </div>
           </div>
@@ -2014,27 +2004,18 @@ export default function LandingPage() {
                   {/* Botones de Acción */}
                   <div className="pt-3 space-y-2">
                     <button
-                      type="button"
+                      type="submit"
                       disabled={loadingOnboard || !leadForm.concesionaria || !leadForm.email}
-                      onClick={(e) => handleSubmitOnboarding(e, 'trial')}
-                      className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-500/25 hover:from-blue-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                      onClick={(e) => handleSubmitOnboarding(e, 'mercadopago')}
+                      className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-500/25 hover:from-blue-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {loadingOnboard ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                       ) : (
                         <>
-                          <span>🚀 Comenzar Prueba Gratis (14 Días)</span>
+                          <span>💳 Pagar y Activar Suscripción con Mercado Pago</span>
                         </>
                       )}
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={loadingOnboard || !leadForm.concesionaria || !leadForm.email}
-                      onClick={(e) => handleSubmitOnboarding(e, 'mercadopago')}
-                      className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                    >
-                      <span>💳 Pagar y Activar Suscripción con Mercado Pago</span>
                     </button>
 
                     <p className="text-[11px] text-slate-400 text-center pt-1">

@@ -60,7 +60,7 @@ export default function LoginPage() {
 
           <div className="pt-2 text-center">
             <Link href="/#pricing" className="text-xs text-blue-600 hover:text-blue-700 font-medium">
-              ¿No tenés una cuenta aún? Empezá tu prueba gratis de 14 días
+              ¿No tenés una cuenta aún? Elegí el plan para tu concesionaria
             </Link>
           </div>
         </div>

@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
               <tr><td style="padding: 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Email:</td><td style="padding: 8px; border-bottom: 1px solid #e5e7eb;">${email}</td></tr>
               <tr><td style="padding: 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Stock:</td><td style="padding: 8px; border-bottom: 1px solid #e5e7eb;">${autos} autos</td></tr>
             </table>
-            <p style="color: #64748b; font-size: 14px;">Este lead solicito prueba gratis de 14 dias.</p>
+            <p style="color: #64748b; font-size: 14px;">Este lead inició el alta de concesionaria.</p>
           </div>
         `,
       })

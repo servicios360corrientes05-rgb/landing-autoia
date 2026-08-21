@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'AutoIA - La IA que transforma tu Concesionaria | Web, Cotizador y WhatsApp',
-  description: 'Plataforma de Inteligencia Artificial para concesionarias automotor en Argentina. Web propia, cotizador conectado a MercadoLibre y Bot de WhatsApp 24/7. Prueba gratis 14 dias.',
+  description: 'Plataforma de Inteligencia Artificial para concesionarias automotor en Argentina. Web propia, cotizador conectado a MercadoLibre y Bot de WhatsApp 24/7.',
   keywords: ['concesionaria', 'inteligencia artificial', 'cotizador autos', 'whatsapp bot', 'mercado libre', 'ventas automotor', 'ia automotriz'],
   authors: [{ name: 'AutoIA' }],
   openGraph: {

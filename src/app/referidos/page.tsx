@@ -105,7 +105,7 @@ export default function ReferidosPage() {
               </div>
               <h3 className="text-xl font-bold text-slate-900 mb-2">Para tu colega</h3>
               <p className="text-slate-600 leading-relaxed">
-                <span className="font-bold text-emerald-600">20% de descuento</span> en su primer mes. Ademas recibe toda la onboarding personalizada y 14 dias de prueba gratis.
+                <span className="font-bold text-emerald-600">20% de descuento</span> en su primer mes. Ademas recibe toda la onboarding personalizada.
               </p>
             </div>
           </div>
