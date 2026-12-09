@@ -1094,7 +1094,35 @@ export default function LandingPage() {
           </FadeIn>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 sm:gap-8 max-w-7xl mx-auto">
-            {/* Plan Gratis */}
+<FadeIn delay={0}>
+              <div className="bg-white rounded-2xl p-6 sm:p-8 border border-emerald-300 relative transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl h-full">
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 bg-emerald-700 text-white text-[11px] font-semibold rounded-full whitespace-nowrap">
+                7 días sin tarjeta
+              </div>
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-900">Gratis</h3>
+                <p className="text-slate-500 text-sm mt-1">Para probar el panel completo</p>
+              </div>
+              <div className="mb-6">
+                <span className="text-4xl font-bold text-slate-900">$0</span>
+                <span className="text-slate-500 text-sm">/7 días</span>
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-start gap-3 text-sm text-slate-600"><svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg><span>1 usuario</span></li>
+                <li className="flex items-start gap-3 text-sm text-slate-600"><svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg><span>Hasta 2.000 vehículos en el stock</span></li>
+                <li className="flex items-start gap-3 text-sm text-slate-600"><svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg><span>20 créditos de marketing</span></li>
+                <li className="flex items-start gap-3 text-sm text-slate-600"><svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg><span>Se termina solo a los 7 días</span></li>
+              </ul>
+              <a
+                href={`${panelUrl}/register`}
+                className="block text-center w-full py-3 px-6 bg-emerald-700 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-emerald-800 hover:shadow-lg hover:-translate-y-0.5"
+              >
+                Empezar gratis
+              </a>
+            </div>
+            </FadeIn>
+
+            {/* Plan Básico */}
             <FadeIn delay={0}>
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl h-full">
               <div className="mb-6">
