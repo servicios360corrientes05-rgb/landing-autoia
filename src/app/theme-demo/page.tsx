@@ -252,7 +252,7 @@ export default function ThemeDemoPage({ searchParams }: { searchParams: { theme?
           <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
           Modo Demostración Activo: <span className="font-bold text-blue-400">{themeName}</span>
         </div>
-        <Link href="/#estilos" className="bg-white/10 hover:bg-white/20 px-3 py-1 rounded transition-colors">
+        <Link href="/concesionarias/#estilos" className="bg-white/10 hover:bg-white/20 px-3 py-1 rounded transition-colors">
           ← Volver al Catálogo
         </Link>
       </div>

@@ -37,14 +37,14 @@ export default function StatusPage() {
       <nav className="border-b border-slate-100 bg-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center gap-2">
+            <Link href="/concesionarias/" className="flex items-center gap-2">
               <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-sm">A</span>
               </div>
               <span className="text-xl font-bold text-slate-900">AutoIA</span>
             </Link>
             <Link
-              href="/"
+              href="/concesionarias/"
               className="text-sm text-slate-500 hover:text-slate-900 transition-colors duration-200"
             >
               Volver al Inicio
@@ -110,7 +110,7 @@ export default function StatusPage() {
       <footer className="border-t border-slate-100 py-8">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-sm text-slate-400">&copy; 2025 AutoIA. Todos los derechos reservados.</p>
-          <Link href="/" className="text-sm text-blue-600 hover:text-blue-700 transition-colors duration-200">
+          <Link href="/concesionarias/" className="text-sm text-blue-600 hover:text-blue-700 transition-colors duration-200">
             autoia.com.ar
           </Link>
         </div>

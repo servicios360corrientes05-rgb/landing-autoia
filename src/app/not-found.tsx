@@ -21,7 +21,7 @@ export default function NotFound() {
         </p>
 
         <Link
-          href="/"
+          href="/concesionarias/"
           className="inline-block px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5"
         >
           Volver al Inicio

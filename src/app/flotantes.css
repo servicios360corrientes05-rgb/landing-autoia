@@ -1,0 +1,47 @@
+/* Botones flotantes de la landing de Concesionarias: copia fiel de la tienda Shopify */
+.flotantes{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;flex-direction:column;align-items:center;gap:24px;transition:opacity .25s}
+/* Mientras el cartel de cookies esta abierto, los circulos esperan escondidos. */
+html.cookies-abierto .flotantes{opacity:0;pointer-events:none}
+.flotantes a{text-decoration:none}
+@keyframes aterriza{0%{opacity:0;transform:translateY(-120px) scale(.78)}55%{opacity:1;transform:translateY(9px) scale(1.05)}75%{transform:translateY(-4px) scale(.99)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes haloCeleste{0%{box-shadow:0 0 rgba(36,150,237,.55)}60%{box-shadow:0 0 0 13px rgba(36,150,237,0)}100%{box-shadow:0 0 0 0 rgba(36,150,237,0)}}
+@keyframes haloRojo{0%{box-shadow:0 0 rgba(200,16,46,.45)}60%{box-shadow:0 0 0 13px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
+@keyframes haloVerde{0%{box-shadow:0 0 rgba(37,211,102,.45)}60%{box-shadow:0 0 0 13px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+
+.llam-btn{position:relative;width:56px;height:56px;border-radius:50%;background:#2496ed;border:0;display:grid;place-items:center;padding:0;color:#fff;box-shadow:0 10px 24px rgba(36,150,237,.5);cursor:pointer;opacity:0;animation:aterriza .85s cubic-bezier(.2,.9,.28,1.06) .55s forwards;transition:transform .18s,background .18s}
+.llam-btn svg{width:28px;height:28px;display:block}
+.llam-btn:hover,.llam-btn:focus-visible{background:#1b7fd0;transform:translateY(-2px) scale(1.03)}
+.llam-btn:active{background:#1573c4;transform:scale(.97)}
+.llam-btn:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;box-shadow:0 0 rgba(36,150,237,.55);animation:haloCeleste 3.2s ease-out .6s infinite;pointer-events:none}
+
+.bot-btn{position:relative;width:56px;height:56px;border-radius:50%;background:#c8102e;border:0;display:grid;place-items:center;padding:0;color:#fff;box-shadow:0 10px 24px rgba(200,16,46,.38);cursor:pointer;opacity:0;animation:aterriza .85s cubic-bezier(.2,.9,.28,1.06) 1.15s forwards;transition:transform .18s,box-shadow .18s,background .18s}
+.bot-btn svg{width:26px;height:26px;display:block}
+.bot-btn:hover,.bot-btn:focus-visible{background:#a00d24;transform:translateY(-2px) scale(1.03);box-shadow:0 14px 28px rgba(200,16,46,.45)}
+.bot-btn:active{transform:scale(.97)}
+.bot-btn:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;box-shadow:0 0 rgba(200,16,46,.45);animation:haloRojo 3.2s ease-out 1.4s infinite;pointer-events:none}
+
+.chat-btn{position:relative;width:56px;height:56px;border-radius:50%;background:#25d366;border:0;display:grid;place-items:center;padding:0;color:#fff;box-shadow:0 10px 24px rgba(37,211,102,.38);cursor:pointer;opacity:0;animation:aterriza .85s cubic-bezier(.2,.9,.28,1.06) .85s forwards;transition:transform .18s,background .18s}
+.chat-btn svg{width:30px;height:30px;display:block;color:#fff}
+.chat-btn:hover,.chat-btn:focus-visible{background:#1fbe5c;transform:translateY(-2px) scale(1.03)}
+.chat-btn:active{transform:scale(.97)}
+.chat-btn:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;box-shadow:0 0 rgba(37,211,102,.45);animation:haloVerde 3.2s ease-out 2.2s infinite;pointer-events:none}
+
+.flotantes a:focus-visible,.flotantes button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px rgba(20,20,20,.45)}
+
+.ventana-ia{position:fixed;right:20px;bottom:238px;z-index:81}
+
+@media(max-width:900px){
+  .flotantes{right:14px;bottom:14px;gap:20px}
+  .llam-btn{width:48px;height:48px}
+  .llam-btn svg{width:25px;height:25px}
+  .bot-btn{width:48px;height:48px}
+  .bot-btn svg{width:24px;height:24px}
+  .chat-btn{width:48px;height:48px}
+  .chat-btn svg{width:25px;height:25px}
+  .ventana-ia{right:14px;left:14px;width:auto;bottom:210px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .llam-btn,.bot-btn,.chat-btn{animation:none;opacity:1}
+  .llam-btn:before,.bot-btn:before,.chat-btn:before{animation:none}
+}

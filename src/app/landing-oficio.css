@@ -1,0 +1,14 @@
+/* Vuelta de oficio de la landing de Concesionarias (28/11/2026).
+   No cambia la estructura ni los textos: ordena el aire y la lectura. */
+
+/* los titulos respiran: interlineado minimo de la casa */
+main h1, main h2, main h3, main h4 { line-height: 1.3 !important; }
+
+/* nada de textos recortados por altura */
+[class*="line-clamp"] { -webkit-line-clamp: unset !important; display: block !important; }
+
+/* botones con alto de dedo */
+button { min-height: 44px; }
+
+/* las etiquetas chicas no llevan letras separadas */
+main [class*="tracking-"] { letter-spacing: normal !important; }

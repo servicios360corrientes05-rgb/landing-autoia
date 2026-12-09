@@ -59,7 +59,7 @@ export default function AdminDashboard() {
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
             <h2 className="font-bold text-slate-900 text-sm">Leads Recientes</h2>
-            <a href="/admin/leads" className="text-xs text-blue-600 hover:text-blue-700 font-medium">Ver todos</a>
+            <a href="/concesionarias/admin/leads" className="text-xs text-blue-600 hover:text-blue-700 font-medium">Ver todos</a>
           </div>
           <div className="divide-y divide-slate-100">
             {leadsRecientes.map((lead, i) => (

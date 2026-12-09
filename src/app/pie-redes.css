@@ -1,0 +1,108 @@
+/* Pie de página: las monedas doradas de las redes.
+   Hoja propia, importada al final de layout.tsx para que gane sobre hallmark.css.
+
+   Ajuste del 27/11/2026 (pedido de Dani):
+   - el paquete baja otro 10%: moneda 48 -> 43, dibujo 32 -> 29, fila 48 -> 43,
+     aire de arriba 31 -> 28, separación 13 -> 12.
+   - el nombre de la red SUBE un 20%: 13 -> 16 px (por eso la cola va de 168 a 164:
+     es el largo mínimo que deja aire entre la última letra y la curva).
+   - la línea dorada se redibuja a medida exacta (164 x 43, sin decimales) y con
+     la línea metida 1,25 px adentro del cuadro: antes caía justo en el borde y
+     la mitad de arriba quedaba cortada. El dibujo ya no se estira: 1 unidad del
+     dibujo = 1 píxel real, así la curva y la recta salen nítidas. */
+
+.pie-redes-zona{display:flex;justify-content:flex-end;margin-top:28px;}
+.pie-redes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;
+  gap:12px;width:164px;align-items:flex-start;}
+.pie-red{position:relative;width:164px;height:43px;flex:0 0 auto;margin:0;padding:0;}
+
+/* la cola: dos líneas doradas que terminan en semicírculo; se destapa de izquierda a derecha */
+.pie-cola{position:absolute;left:0;top:0;width:164px;height:43px;
+  clip-path:inset(0 100% 0 0);pointer-events:none;
+  transition:clip-path .42s cubic-bezier(.2,.9,.25,1);}
+.pie-cola svg{position:absolute;left:0;top:0;width:164px;height:43px;display:block;overflow:visible;}
+.pie-trazo{fill:rgba(4,8,16,.66);stroke:#D9B23C;stroke-width:1.5;
+  stroke-linejoin:round;shape-rendering:geometricPrecision;transition:stroke .3s;}
+.pie-nombre{position:absolute;left:50px;top:0;height:43px;width:90px;
+  display:flex;align-items:center;font-size:17px;font-weight:600;letter-spacing:0;
+  text-transform:none;color:#F6D777;white-space:nowrap;
+  text-shadow:0 0 8px rgba(246,215,119,.25);opacity:0;transition:opacity .22s .16s;}
+
+/* la moneda */
+.pie-moneda{position:absolute;left:0;top:0;width:43px;height:43px;border-radius:50%;
+  display:grid;place-items:center;z-index:2;cursor:pointer;padding:0;border:0;
+  text-decoration:none;
+  background:radial-gradient(circle at 32% 24%, #FFF7D2 0%, #F4D264 34%, #D9B23C 62%, #8F6F14 100%);
+  box-shadow:inset 0 1.5px 2px rgba(255,255,255,.62),
+             inset 0 -2px 4px rgba(120,90,10,.45),
+             0 2px 7px rgba(0,0,0,.55),
+             0 0 0 1px rgba(20,14,0,.55);
+  transition:transform .3s, box-shadow .3s;}
+.pie-moneda svg{width:29px;height:29px;fill:#2A1B02;display:block;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.35));}
+
+/* el reflejo: manchita de luz suave y redondeada, sin esquinas */
+.pie-moneda::after{content:"";position:absolute;left:8%;top:7%;width:56%;height:42%;
+  border-radius:50%;transform:rotate(-20deg);filter:blur(.7px);
+  mix-blend-mode:screen;opacity:.9;pointer-events:none;
+  background:radial-gradient(ellipse at 34% 34%,
+    rgba(255,255,255,.92) 0%, rgba(255,255,255,.48) 36%,
+    rgba(255,255,255,.14) 60%, rgba(255,255,255,0) 76%);}
+
+.pie-red:hover .pie-moneda,
+.pie-red:focus-within .pie-moneda{
+  transform:scale(1.03);
+  box-shadow:inset 0 1.5px 2px rgba(255,255,255,.7),
+             inset 0 -2px 4px rgba(120,90,10,.4),
+             0 3px 10px rgba(0,0,0,.55),
+             0 0 10px rgba(217,178,60,.45),
+             0 0 0 1px rgba(20,14,0,.55);}
+.pie-red:hover .pie-cola,
+.pie-red:focus-within .pie-cola{clip-path:inset(0 0 0 0);}
+.pie-red:hover .pie-nombre,
+.pie-red:focus-within .pie-nombre{opacity:1;}
+.pie-red:hover .pie-trazo,
+.pie-red:focus-within .pie-trazo{stroke:#F6D777;}
+
+@keyframes pieLatirCola{
+  0%,100%{filter:drop-shadow(0 0 0 rgba(217,178,60,0));}
+  50%{filter:drop-shadow(0 0 4px rgba(246,215,119,.5));}
+}
+.pie-red:hover .pie-cola svg,
+.pie-red:focus-within .pie-cola svg{animation:pieLatirCola 2.4s ease-in-out infinite;}
+
+@media (prefers-reduced-motion:reduce){
+  .pie-cola,.pie-nombre,.pie-moneda{transition:none;}
+  .pie-red:hover .pie-cola svg,.pie-red:focus-within .pie-cola svg{animation:none;}
+}
+@media (max-width:900px){
+  .pie-redes-zona{justify-content:flex-start;margin-top:25px;}
+  .pie-redes{width:164px;gap:11px;}
+}
+
+/* Refuerzos para los temas web: que ninguna hoja del tema pise las monedas. */
+footer .pie-redes{list-style:none !important;margin:0 !important;padding:0 !important;
+  display:flex !important;flex-direction:column;gap:12px;width:164px;align-items:flex-start;}
+footer .pie-red{list-style:none !important;margin:0 !important;padding:0 !important;
+  width:164px !important;height:43px !important;flex:0 0 auto;border:0 !important;background:none !important;}
+footer .pie-moneda{position:absolute !important;left:0 !important;top:0 !important;
+  width:43px !important;height:43px !important;border-radius:50% !important;
+  display:grid !important;place-items:center !important;padding:0 !important;margin:0 !important;
+  line-height:1 !important;text-decoration:none !important;border:0 !important;z-index:2;}
+footer .pie-moneda svg{width:29px !important;height:29px !important;fill:#2A1B02 !important;display:block !important;}
+footer .pie-cola{position:absolute !important;left:0 !important;top:0 !important;width:164px !important;height:43px !important;
+  clip-path:inset(0 100% 0 0);pointer-events:none;border:0 !important;background:none !important;
+  transition:clip-path .42s cubic-bezier(.2,.9,.25,1);}
+footer .pie-cola svg{position:absolute !important;left:0 !important;top:0 !important;width:164px !important;height:43px !important;display:block !important;overflow:visible !important;}
+footer .pie-trazo{fill:rgba(4,8,16,.66) !important;stroke:#D9B23C !important;stroke-width:1.5 !important;
+  stroke-linejoin:round !important;shape-rendering:geometricPrecision !important;}
+footer .pie-nombre{position:absolute !important;left:50px !important;top:0 !important;height:43px !important;width:90px !important;
+  display:flex !important;align-items:center !important;font-size:17px !important;font-weight:600 !important;
+  letter-spacing:0 !important;text-transform:none !important;color:#F6D777 !important;white-space:nowrap !important;
+  text-shadow:0 0 8px rgba(246,215,119,.25);opacity:0;transition:opacity .22s .16s;}
+footer .pie-red:hover .pie-cola,footer .pie-red:focus-within .pie-cola{clip-path:inset(0 0 0 0);}
+footer .pie-red:hover .pie-nombre,footer .pie-red:focus-within .pie-nombre{opacity:1;}
+footer .pie-red:hover .pie-trazo,footer .pie-red:focus-within .pie-trazo{stroke:#F6D777 !important;}
+@media (max-width:900px){
+  footer .pie-redes,footer .pie-red,footer .pie-cola{width:164px !important;}
+}

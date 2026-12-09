@@ -50,7 +50,7 @@ export default function DemoPage() {
           </div>
           <h1 className="text-2xl font-bold text-slate-900 mb-2">Se acabó el tiempo de prueba</h1>
           <p className="text-slate-500 mb-6">Tu demo de 10 minutos ha expirado. Para seguir usando el panel, elegí un plan.</p>
-          <Link href="/#pricing" className="inline-block px-8 py-3 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30">
+          <Link href="/concesionarias/#pricing" className="inline-block px-8 py-3 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30">
             Ver Planes y Precios
           </Link>
         </div>
@@ -90,7 +90,7 @@ export default function DemoPage() {
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                 {minutos}:{segundos.toString().padStart(2, '0')}
               </div>
-              <Link href="/#pricing" className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg transition-all duration-300 hover:bg-blue-700">
+              <Link href="/concesionarias/#pricing" className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg transition-all duration-300 hover:bg-blue-700">
                 Contratar Plan
               </Link>
             </div>

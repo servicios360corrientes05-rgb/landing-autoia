@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 
 export default function LoginPage() {
-  const [panelUrl, setPanelUrl] = useState("https://panel-006.vercel.app")
+  const [panelUrl, setPanelUrl] = useState("https://panel006.rootneaz.com")
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hostname === "localhost") {
@@ -16,7 +16,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 mb-6">
+          <Link href="/concesionarias/" className="inline-flex items-center gap-2 mb-6">
             <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
               <span className="text-white font-bold text-lg">A</span>
             </div>
@@ -59,14 +59,14 @@ export default function LoginPage() {
           </a>
 
           <div className="pt-2 text-center">
-            <Link href="/#pricing" className="text-xs text-blue-600 hover:text-blue-700 font-medium">
+            <Link href="/concesionarias/#pricing" className="text-xs text-blue-600 hover:text-blue-700 font-medium">
               ¿No tenés una cuenta aún? Elegí el plan para tu concesionaria
             </Link>
           </div>
         </div>
 
         <p className="text-center text-xs text-slate-400 mt-6">
-          © 2025 AutoIA. Infraestructura y Panel en <span className="font-semibold text-slate-600">panel-006.vercel.app</span>
+          © 2025 AutoIA. Infraestructura y Panel en <span className="font-semibold text-slate-600">panel006.rootneaz.com</span>
         </p>
       </div>
     </div>

@@ -1,0 +1,151 @@
+/* Diseño de la página de Concesionarias (ArNeaz). Reglas de la casa:
+   una sola familia, pesos 400 y 600, escala 18/20/28/38, gris #5A6473,
+   rojo #D31715, sin emoji, sin mayúsculas espaciadas, 3 tarjetas por fila. */
+
+.lp {
+  --tinta: #16181D;
+  --apoyo: #5A6473;
+  --rojo: #D31715;
+  --rojo-suave: #FBEDEC;
+  --papel: #FFFFFF;
+  --crema: #F7F6F1;
+  --linea: #E7EAF1;
+  --borde: #CFD6E2;
+  background: var(--crema);
+  color: var(--tinta);
+  font-size: 20px;
+  line-height: 1.55;
+  font-weight: 400;
+  font-family: inherit;
+  overflow-wrap: anywhere;
+}
+.lp * { box-sizing: border-box; }
+.lp p { margin: 0 0 16px; font-size: 20px; }
+.lp p:last-child { margin-bottom: 0; }
+.lp h1 { font-size: 38px; line-height: 1.18; font-weight: 600; margin: 0 0 18px; }
+.lp h2 { font-size: 28px; line-height: 1.25; font-weight: 600; margin: 0 0 14px; }
+.lp h3 { font-size: 20px; line-height: 1.35; font-weight: 600; margin: 0 0 8px; }
+.lp a { color: var(--rojo); }
+.lp-wide { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.lp-sec { padding: 46px 0; }
+.lp-lead { font-size: 20px; color: var(--apoyo); max-width: 62ch; margin: 0 0 26px; }
+.lp-mini { font-size: 18px; color: var(--apoyo); margin: 0; }
+
+/* barra de arriba */
+.lp-nav { position: sticky; top: 0; z-index: 50; background: var(--papel); border-bottom: 1px solid var(--linea); }
+.lp-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 20px; max-width: 1080px; margin: 0 auto; }
+.lp-marca { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; color: var(--tinta); text-decoration: none; }
+.lp-marca-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--rojo); display: grid; place-items: center; color: #fff; flex: 0 0 36px; }
+.lp-menu { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.lp-menu a { font-size: 20px; color: var(--apoyo); text-decoration: none; }
+.lp-menu a:hover { color: var(--tinta); }
+
+/* botones */
+.lp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 14px 26px; border-radius: 14px; font-size: 20px; font-weight: 600; line-height: 1.2; text-decoration: none; border: 1px solid transparent; cursor: pointer; font-family: inherit; }
+.lp-btn-rojo { background: var(--rojo); color: #fff; }
+.lp-btn-rojo:hover { background: #B01311; }
+.lp-btn-borde { background: var(--papel); color: var(--tinta); border-color: var(--borde); }
+.lp-btn-borde:hover { border-color: #9AA6B8; }
+.lp-btn-ancho { width: 100%; }
+
+/* portada */
+.lp-hero { padding: 54px 0 30px; background: linear-gradient(180deg, #FFFFFF 0%, #FBF9F4 60%, #F7F6F1 100%); border-bottom: 1px solid var(--linea); }
+.lp-hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 34px; align-items: start; }
+.lp-hero-botones { display: flex; gap: 14px; flex-wrap: wrap; margin: 26px 0 18px; }
+
+/* ficha de autos */
+.lp-ficha { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 22px; display: grid; gap: 14px; }
+.lp-ficha-tit { font-size: 20px; font-weight: 600; margin: 0; }
+.lp-auto { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.lp-auto:first-of-type { border-top: 0; padding-top: 0; }
+.lp-auto-nom { font-size: 20px; font-weight: 600; margin: 0; }
+.lp-auto-dato { font-size: 18px; color: var(--apoyo); margin: 0; }
+.lp-charla { background: var(--crema); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; }
+.lp-charla p { font-size: 18px; margin: 0; }
+.lp-charla .quien { color: var(--apoyo); }
+
+/* números */
+.lp-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.lp-num-caja { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 22px; display: grid; gap: 4px; }
+.lp-cifra { font-size: 38px; font-weight: 600; line-height: 1.15; margin: 0; }
+.lp-num-caja span { font-size: 18px; color: var(--apoyo); }
+
+/* tarjetas */
+.lp-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.lp-card { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 24px; display: grid; gap: 10px; align-content: start; }
+.lp-card p { font-size: 20px; color: var(--apoyo); margin: 0; }
+.lp-ico { width: 28px; height: 28px; color: var(--rojo); }
+.lp-ico-caja { width: 48px; height: 48px; border-radius: 12px; background: var(--rojo-suave); display: grid; place-items: center; }
+
+/* pasos */
+.lp-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.lp-paso { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 24px; display: grid; gap: 10px; align-content: start; }
+.lp-paso-num { width: 44px; height: 44px; border-radius: 999px; background: var(--rojo-suave); color: var(--rojo); display: grid; place-items: center; font-size: 20px; font-weight: 600; }
+.lp-paso p { font-size: 20px; color: var(--apoyo); margin: 0; }
+
+/* planes */
+.lp-planes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
+.lp-plan { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 26px; display: grid; gap: 14px; align-content: start; }
+.lp-plan-elegido { background: linear-gradient(180deg, #FFFFFF 0%, #FBEDEC 65%); border-color: #F0CFCD; }
+.lp-plan h3 { font-size: 20px; }
+.lp-plan-precio { display: grid; gap: 2px; }
+.lp-plan-precio .monto { font-size: 38px; font-weight: 600; line-height: 1.15; }
+.lp-plan-precio .por { font-size: 18px; color: var(--apoyo); }
+.lp-plan p { font-size: 20px; color: var(--apoyo); margin: 0; }
+.lp-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.lp-lista li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 20px; align-items: start; }
+.lp-tilde { width: 20px; height: 20px; color: var(--rojo); margin-top: 4px; }
+
+/* preguntas */
+.lp-preguntas { display: grid; gap: 16px; }
+.lp-preg { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 22px 24px; }
+.lp-preg p { color: var(--apoyo); }
+.lp-preg h3 { margin-bottom: 6px; }
+
+/* cierre */
+.lp-cierre { background: linear-gradient(180deg, #FFFFFF 0%, #FBEDEC 70%); border: 1px solid #F0CFCD; border-radius: 14px; padding: 32px; display: grid; gap: 16px; justify-items: start; }
+.lp-cierre p { color: var(--apoyo); max-width: 60ch; }
+.lp-cierre-botones { display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* pie */
+.lp-pie { background: var(--papel); border-top: 1px solid var(--linea); margin-top: 46px; padding: 34px 0 46px; }
+.lp-pie-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.lp-pie h3 { font-size: 20px; margin-bottom: 10px; }
+.lp-pie-links { display: grid; gap: 8px; }
+.lp-pie a { font-size: 20px; color: var(--apoyo); text-decoration: none; }
+.lp-pie a:hover { color: var(--tinta); }
+.lp-pie-firma { font-size: 18px; color: var(--apoyo); margin: 26px 0 0; }
+
+/* ventana de alta */
+.lp-velo { position: fixed; inset: 0; z-index: 200; background: rgba(22, 24, 29, 0.6); display: flex; justify-content: center; align-items: flex-start; padding: 24px 16px 40px; overflow-y: auto; }
+.lp-modal { background: var(--papel); border-radius: 14px; width: 100%; max-width: 560px; padding: 28px; display: grid; gap: 14px; }
+.lp-modal-cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.lp-cerrar { background: var(--crema); border: 1px solid var(--linea); border-radius: 12px; width: 44px; height: 44px; min-width: 44px; display: grid; place-items: center; cursor: pointer; color: var(--tinta); font-size: 20px; font-family: inherit; }
+.lp-campo { display: grid; gap: 6px; }
+.lp-campo label { font-size: 20px; }
+.lp-campo input, .lp-campo select { font-family: inherit; font-size: 20px; min-height: 52px; padding: 12px 14px; border: 1px solid var(--borde); border-radius: 14px; background: var(--papel); color: var(--tinta); width: 100%; }
+.lp-eleccion { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.lp-eleccion button { font-family: inherit; font-size: 20px; min-height: 52px; padding: 10px; border-radius: 14px; border: 1px solid var(--borde); background: var(--papel); color: var(--tinta); cursor: pointer; }
+.lp-eleccion button.elegida { border-color: var(--rojo); background: var(--rojo-suave); font-weight: 600; }
+.lp-aviso-error { background: #FBEDEC; border: 1px solid #F0CFCD; border-radius: 12px; padding: 14px 16px; font-size: 18px; color: #8F1210; margin: 0; }
+.lp-aviso-ok { background: #EAF5F1; border: 1px solid #CFE7DF; border-radius: 12px; padding: 14px 16px; font-size: 18px; color: #0B5C46; margin: 0; }
+.lp-bloqueado { opacity: 0.65; }
+
+@media (max-width: 900px) {
+  .lp { font-size: 20px; }
+  .lp h1 { font-size: 28px; }
+  .lp h2 { font-size: 28px; }
+  .lp-sec { padding: 34px 0; }
+  .lp-hero { padding: 32px 0 20px; }
+  .lp-hero-grid { grid-template-columns: 1fr; gap: 24px; }
+  .lp-grid3, .lp-nums, .lp-pasos, .lp-planes, .lp-pie-grid { grid-template-columns: 1fr; gap: 14px; }
+  .lp-menu { display: none; }
+  .lp-nav-row { justify-content: space-between; }
+  .lp-card, .lp-plan, .lp-paso, .lp-num-caja { padding: 20px; }
+  .lp-cierre { padding: 22px; }
+  .lp-btn { width: 100%; }
+  .lp-hero-botones .lp-btn { width: 100%; }
+  .lp-cierre-botones { width: 100%; }
+  .lp-modal { padding: 22px; }
+  .lp-eleccion { grid-template-columns: 1fr; }
+}

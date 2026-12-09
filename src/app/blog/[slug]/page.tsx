@@ -39,13 +39,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <nav className="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center gap-2">
+            <Link href="/concesionarias/" className="flex items-center gap-2">
               <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-sm">A</span>
               </div>
               <span className="text-xl font-bold text-slate-900">AutoIA</span>
             </Link>
-            <Link href="/" className="text-sm text-slate-500 hover:text-slate-900 transition-colors font-medium">Inicio</Link>
+            <Link href="/concesionarias/" className="text-sm text-slate-500 hover:text-slate-900 transition-colors font-medium">Inicio</Link>
           </div>
         </div>
       </nav>
@@ -95,7 +95,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               Starta tu prueba gratis de 7 dias sin tarjeta de credito. Setup en 5 minutos.
             </p>
             <Link
-              href="/"
+              href="/concesionarias/"
               className="inline-block px-8 py-3.5 bg-white text-blue-700 font-bold rounded-xl hover:bg-blue-50 transition-all duration-300 hover:shadow-xl hover:shadow-white/20 hover:-translate-y-0.5"
             >
               Ver Planes
@@ -105,13 +105,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
         {/* Navegación inferior */}
         <div className="mt-12 pt-8 border-t border-slate-200 flex items-center justify-between">
-          <Link href="/blog" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold text-sm transition-colors group">
+          <Link href="/concesionarias/blog" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold text-sm transition-colors group">
             <svg className="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             Volver al Blog
           </Link>
-          <Link href="/" className="text-sm text-slate-400 hover:text-slate-600 transition-colors">
+          <Link href="/concesionarias/" className="text-sm text-slate-400 hover:text-slate-600 transition-colors">
             Ir al Inicio
           </Link>
         </div>

@@ -42,14 +42,14 @@ export default function ReferidosPage() {
       <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-slate-100 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center gap-2">
+            <Link href="/concesionarias/" className="flex items-center gap-2">
               <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-sm">A</span>
               </div>
               <span className="text-xl font-bold text-slate-900">AutoIA</span>
             </Link>
             <Link
-              href="/"
+              href="/concesionarias/"
               className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200"
             >
               Volver al Inicio
@@ -157,7 +157,7 @@ export default function ReferidosPage() {
                   Nuestro equipo contactara a tu colega en las proximas 24 horas. Si se suscribe, te avisaremos para activar tu mes gratis.
                 </p>
                 <Link
-                  href="/"
+                  href="/concesionarias/"
                   className="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30"
                 >
                   Volver al Inicio

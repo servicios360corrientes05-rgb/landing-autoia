@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
+import './flotantes.css'
+import './pie-redes.css'
+import './landing-oficio.css'
 import CookieConsent from '@/components/CookieConsent'
 
 const inter = Inter({ subsets: ['latin'] })
@@ -56,7 +59,7 @@ export default function RootLayout({
     <html lang="es">
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/concesionarias/favicon.ico" sizes="any" />
         <meta name="theme-color" content="#2563EB" />
 
         {/* Google Analytics */}
