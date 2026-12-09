@@ -38,7 +38,7 @@ export default function LandingPage() {
   ])
   const [selectedPremiumTheme, setSelectedPremiumTheme] = useState<{ nombre: string; desc: string; claseFondo: string } | null>(null)
   const [immersivePreviewerOpen, setImmersivePreviewerOpen] = useState(false)
-  const [panelUrl, setPanelUrl] = useState("https://panel-006.vercel.app")
+  const [panelUrl, setPanelUrl] = useState("https://panel006.rootneaz.com")
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hostname === "localhost") {
@@ -178,7 +178,7 @@ export default function LandingPage() {
 
             <div className="hidden md:flex items-center gap-8">
               <a href="#como-funciona" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Como Funciona</a>
-              <a href="#pricing" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Precios</a>
+              <a href="#pricing" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Planes</a>
               <a href="/blog" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Blog</a>
               <a href="#demo" className="text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200">Demo</a>
               
@@ -193,12 +193,12 @@ export default function LandingPage() {
                 <span className="text-xs">→</span>
               </a>
 
-              <button
-                onClick={() => openModalWithPlan('pro')}
+              <a
+                href={`${panelUrl}/register`}
                 className="px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5"
               >
-                Pedir el alta
-              </button>
+                Empezar gratis
+              </a>
             </div>
 
             <button
@@ -223,14 +223,14 @@ export default function LandingPage() {
             <div className="px-4 py-4 space-y-3">
               <a href="#como-funciona" className="block text-sm text-slate-600 hover:text-slate-900">Como Funciona</a>
               <a href="#demo" className="block text-sm text-slate-600 hover:text-slate-900">Demo</a>
-              <a href="#pricing" className="block text-sm text-slate-600 hover:text-slate-900">Precios</a>
+              <a href="#pricing" className="block text-sm text-slate-600 hover:text-slate-900">Planes</a>
               <a href={`${panelUrl}/login`} target="_blank" rel="noreferrer" className="block text-sm font-bold text-blue-600">Ingresar al Panel →</a>
-              <button
-                onClick={() => { setMobileMenuOpen(false); openModalWithPlan('pro') }}
+              <a
+                href={`${panelUrl}/register`}
                 className="block w-full text-center px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg transition-all duration-300 ease-in-out hover:bg-blue-700"
               >
-                Pedir el alta
-              </button>
+                Empezar gratis
+              </a>
             </div>
           </div>
         )}
@@ -1022,7 +1022,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <FadeIn>
             <div className="text-center mb-8">
-              <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Precios</p>
+              <p className="text-sm font-semibold text-blue-600 uppercase tracking-wider">Planes</p>
               <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">
                 Elige el plan para tu concesionaria
               </h2>
@@ -1093,12 +1093,12 @@ export default function LandingPage() {
             </div>
           </FadeIn>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
-            {/* Plan Basica */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 sm:gap-8 max-w-7xl mx-auto">
+            {/* Plan Gratis */}
             <FadeIn delay={0}>
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl h-full">
               <div className="mb-6">
-                <h3 className="text-xl font-bold text-slate-900">Basica</h3>
+                <h3 className="text-xl font-bold text-slate-900">Básico</h3>
                 <p className="text-slate-500 text-sm mt-1">Panel de control y gestion de stock</p>
               </div>
               <div className="mb-6">
@@ -1145,12 +1145,12 @@ export default function LandingPage() {
                   Soporte por email
                 </li>
               </ul>
-              <button
-                onClick={() => openModalWithPlan('basica')}
-                className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md"
+              <a
+                href={`${panelUrl}/register?plan=basica`}
+                className="block text-center w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md"
               >
-                Elegir Plan
-              </button>
+                Empezar con Básico
+              </a>
             </div>
             </FadeIn>
 
@@ -1187,7 +1187,7 @@ export default function LandingPage() {
                   <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
                   </svg>
-                  <span className="font-medium text-slate-900">Todo lo del Plan Basica</span>
+                  <span className="font-medium text-slate-900">Todo lo del Plan Básico</span>
                 </li>
                 <li className="flex items-center gap-3 text-sm text-slate-600">
                   <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -1214,12 +1214,12 @@ export default function LandingPage() {
                   Soporte prioritario
                 </li>
               </ul>
-              <button
-                onClick={() => openModalWithPlan('pro')}
-                className="w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5"
+              <a
+                href={`${panelUrl}/register?plan=pro`}
+                className="block text-center w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-xl transition-all duration-300 ease-in-out hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5"
               >
-                Elegir Plan
-              </button>
+                Empezar con Pro
+              </a>
             </div>
             </FadeIn>
 
@@ -1227,7 +1227,7 @@ export default function LandingPage() {
             <FadeIn delay={0.2}>
             <div className="bg-white rounded-2xl p-8 border border-slate-200 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl h-full">
               <div className="mb-6">
-                <h3 className="text-xl font-bold text-slate-900">Premium IA</h3>
+                <h3 className="text-xl font-bold text-slate-900">Premium</h3>
                 <p className="text-slate-500 text-sm mt-1">Panel + Cotizador + Bot WhatsApp</p>
               </div>
               <div className="mb-6">
@@ -1280,12 +1280,12 @@ export default function LandingPage() {
                   Account manager dedicado
                 </li>
               </ul>
-              <button
-                onClick={() => openModalWithPlan('premium')}
-                className="w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md"
+              <a
+                href={`${panelUrl}/register?plan=premium`}
+                className="block text-center w-full py-3 px-6 border border-slate-200 text-slate-700 font-semibold rounded-xl transition-all duration-300 ease-in-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md"
               >
-                Elegir Plan
-              </button>
+                Empezar con Premium
+              </a>
             </div>
             </FadeIn>
           </div>
@@ -1322,7 +1322,7 @@ export default function LandingPage() {
               },
               {
                 q: 'Hay limite de autos en stock?',
-                a: 'El plan Basica permite hasta 50 autos. Los planes Pro y Premium IA tienen stock ilimitado, podes cargar todos los vehiculos que quieras.',
+                a: 'El plan Básico permite hasta 50 autos. Los planes Pro y Premium tienen stock ilimitado, podes cargar todos los vehiculos que quieras.',
               },
               {
                 q: 'Que soporte tecnico ofrecen?',
@@ -1734,7 +1734,7 @@ export default function LandingPage() {
               <ul className="space-y-2">
                 <li><a href="#como-funciona" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Como Funciona</a></li>
                 <li><a href="#demo" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Demo</a></li>
-                <li><a href="#pricing" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Precios</a></li>
+                <li><a href="#pricing" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Planes</a></li>
                 <li><a href={`${panelUrl}/login`} target="_blank" rel="noreferrer" className="text-sm text-blue-400 font-semibold hover:text-blue-300 transition-colors duration-200">Ingresar al Panel →</a></li>
                 <li><a href="/ayuda" className="text-sm text-slate-400 hover:text-white transition-colors duration-200">Centro de Ayuda</a></li>
               </ul>
@@ -1904,7 +1904,7 @@ export default function LandingPage() {
                       {[
                         { id: 'basica' as const, name: 'Básica', price: '$100' },
                         { id: 'pro' as const, name: 'Pro', price: '$105', popular: true },
-                        { id: 'premium' as const, name: 'Premium IA', price: '$110' },
+                        { id: 'premium' as const, name: 'Premium', price: '$110' },
                       ].map((p) => (
                         <button
                           type="button"
