@@ -11,6 +11,53 @@ const vehiculos = [
   { nombre: 'Chevrolet Onix', precio: '$16.900.000', anio: '2024', km: '8.000 km' },
 ]
 
+// Los planes que se editan en la Torre de control (Páginas Web ->
+// Concesionarias · página oficial -> Planes y precios). Esta copia vive en
+// Vercel y lee los mismos datos que la página oficial, por su dirección
+// pública. Mientras llegan, se muestran estos valores de respaldo.
+type PlanesPublicados = {
+  starter: number
+  pro: number
+  enterprise: number
+  nota: string
+  servicios: { gratis: string[]; starter: string[]; pro: string[]; enterprise: string[] }
+}
+
+const PLANES_POR_DEFECTO: PlanesPublicados = {
+  starter: 100,
+  pro: 105,
+  enterprise: 110,
+  nota: '',
+  servicios: {
+    gratis: [
+      '1 usuario',
+      'Hasta 2.000 vehículos en el stock',
+      '20 créditos de marketing',
+      'Se termina solo a los 7 días',
+    ],
+    starter: [
+      'Panel de control completo',
+      'Gestion de stock (hasta 50 autos)',
+      'Web propia con tu branding',
+      'Soporte por email',
+    ],
+    pro: [
+      'Todo lo del Plan Básico',
+      'Cotizador MercadoLibre en tiempo real',
+      'Stock ilimitado',
+      'CRM avanzado con seguimiento',
+      'Soporte prioritario',
+    ],
+    enterprise: [
+      'Todo lo del Plan Pro',
+      'Bot WhatsApp 24/7 con IA',
+      'Perfilado automatico de clientes',
+      'Agenda automatica de citas',
+      'Account manager dedicado',
+    ],
+  },
+}
+
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [autoSeleccionado, setAutoSeleccionado] = useState<number | null>(null)
@@ -39,6 +86,22 @@ export default function LandingPage() {
   const [selectedPremiumTheme, setSelectedPremiumTheme] = useState<{ nombre: string; desc: string; claseFondo: string } | null>(null)
   const [immersivePreviewerOpen, setImmersivePreviewerOpen] = useState(false)
   const [panelUrl, setPanelUrl] = useState("https://panel006.rootneaz.com")
+
+  // Precio y servicios de cada plan, publicados desde la Torre de control.
+  const [planes, setPlanes] = useState<PlanesPublicados>(PLANES_POR_DEFECTO)
+
+  useEffect(() => {
+    let vivo = true
+    fetch('https://informe.rootneaz.com/concesionarias/api/planes', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: PlanesPublicados | null) => {
+        if (vivo && j && typeof j.starter === 'number') setPlanes(j)
+      })
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [])
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hostname === "localhost") {
@@ -1108,10 +1171,12 @@ export default function LandingPage() {
                 <span className="text-slate-500 text-sm">/7 días</span>
               </div>
               <ul className="space-y-3 mb-8">
-                <li className="flex items-start gap-3 text-sm text-slate-600"><svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg><span>1 usuario</span></li>
-                <li className="flex items-start gap-3 text-sm text-slate-600"><svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg><span>Hasta 2.000 vehículos en el stock</span></li>
-                <li className="flex items-start gap-3 text-sm text-slate-600"><svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg><span>20 créditos de marketing</span></li>
-                <li className="flex items-start gap-3 text-sm text-slate-600"><svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg><span>Se termina solo a los 7 días</span></li>
+                {planes.servicios.gratis.map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-[15px] text-slate-600">
+                    <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
               <a
                 href={`${panelUrl}/register`}
@@ -1133,45 +1198,27 @@ export default function LandingPage() {
                 {anual ? (
                   <>
                     <span className="text-4xl font-bold text-slate-900">
-                      {moneda === 'ARS' ? `$${(100 * 0.80).toLocaleString('es-AR')}` : `$${(100 * 0.80).toFixed(0)}`}
+                      {moneda === 'ARS' ? `$${(planes.starter * 0.80).toLocaleString('es-AR')}` : `$${(planes.starter * 0.80).toFixed(0)}`}
                     </span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                     <span className="ml-2 text-xs text-slate-400 line-through">
-                      {moneda === 'ARS' ? '$100' : '$100'}
+                      {'$' + planes.starter}
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$100' : '$100'}</span>
+                    <span className="text-4xl font-bold text-slate-900">{'$' + planes.starter}</span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                   </>
                 )}
               </div>
               <ul className="space-y-3 mb-8">
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  Panel de control completo
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  Gestion de stock (hasta 50 autos)
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  Web propia con tu branding
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  Soporte por email
-                </li>
+                {planes.servicios.starter.map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-[15px] text-slate-600">
+                    <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
               <a
                 href={`${panelUrl}/register?plan=basica`}
@@ -1196,51 +1243,27 @@ export default function LandingPage() {
                 {anual ? (
                   <>
                     <span className="text-4xl font-bold text-slate-900">
-                      {moneda === 'ARS' ? `$${(105 * 0.80).toLocaleString('es-AR')}` : `$${(105 * 0.80).toFixed(0)}`}
+                      {moneda === 'ARS' ? `$${(planes.pro * 0.80).toLocaleString('es-AR')}` : `$${(planes.pro * 0.80).toFixed(0)}`}
                     </span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                     <span className="ml-2 text-xs text-slate-400 line-through">
-                      {moneda === 'ARS' ? '$105' : '$105'}
+                      {'$' + planes.pro}
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$105' : '$105'}</span>
+                    <span className="text-4xl font-bold text-slate-900">{'$' + planes.pro}</span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                   </>
                 )}
               </div>
               <ul className="space-y-3 mb-8">
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  <span className="font-medium text-slate-900">Todo lo del Plan Básico</span>
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  <span className="font-medium text-blue-600">Cotizador MercadoLibre en tiempo real</span>
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  Stock ilimitado
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  CRM avanzado con seguimiento
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  Soporte prioritario
-                </li>
+                {planes.servicios.pro.map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-[15px] text-slate-600">
+                    <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
               <a
                 href={`${panelUrl}/register?plan=pro`}
@@ -1262,51 +1285,27 @@ export default function LandingPage() {
                 {anual ? (
                   <>
                     <span className="text-4xl font-bold text-slate-900">
-                      {moneda === 'ARS' ? `$${(110 * 0.80).toLocaleString('es-AR')}` : `$${(110 * 0.80).toFixed(0)}`}
+                      {moneda === 'ARS' ? `$${(planes.enterprise * 0.80).toLocaleString('es-AR')}` : `$${(planes.enterprise * 0.80).toFixed(0)}`}
                     </span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                     <span className="ml-2 text-xs text-slate-400 line-through">
-                      {moneda === 'ARS' ? '$110' : '$110'}
+                      {'$' + planes.enterprise}
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="text-4xl font-bold text-slate-900">{moneda === 'ARS' ? '$110' : '$110'}</span>
+                    <span className="text-4xl font-bold text-slate-900">{'$' + planes.enterprise}</span>
                     <span className="text-slate-500 text-sm">/{moneda === 'ARS' ? 'mes' : 'mo'}</span>
                   </>
                 )}
               </div>
               <ul className="space-y-3 mb-8">
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  <span className="font-medium text-slate-900">Todo lo del Plan Pro</span>
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  <span className="font-medium text-emerald-600">Bot WhatsApp 24/7 con IA</span>
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  Perfilado automatico de clientes
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  Agenda automatica de citas
-                </li>
-                <li className="flex items-center gap-3 text-sm text-slate-600">
-                  <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="endl" />
-                  </svg>
-                  Account manager dedicado
-                </li>
+                {planes.servicios.enterprise.map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-[15px] text-slate-600">
+                    <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
               <a
                 href={`${panelUrl}/register?plan=premium`}
@@ -1930,9 +1929,9 @@ export default function LandingPage() {
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">1. Seleccioná tu Plan</label>
                     <div className="grid grid-cols-3 gap-2">
                       {[
-                        { id: 'basica' as const, name: 'Básica', price: '$100' },
-                        { id: 'pro' as const, name: 'Pro', price: '$105', popular: true },
-                        { id: 'premium' as const, name: 'Premium', price: '$110' },
+                        { id: 'basica' as const, name: 'Básica', price: `$${planes.starter}` },
+                        { id: 'pro' as const, name: 'Pro', price: `$${planes.pro}`, popular: true },
+                        { id: 'premium' as const, name: 'Premium', price: `$${planes.enterprise}` },
                       ].map((p) => (
                         <button
                           type="button"
